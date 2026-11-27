@@ -1,0 +1,1349 @@
+{
+  "plugin": "PCGExElementsLandscape",
+  "version": "0.1",
+  "aliases": {
+    "FPCGExLandscapeHeightPatchDetails": "UPCGExWriteLandscapeTexturePatchesSettings",
+    "FPCGExLandscapeVisibilityPatchDetails": "UPCGExWriteLandscapeTexturePatchesSettings",
+    "FPCGExLandscapeWeightLayerDetails": "UPCGExWriteLandscapeTexturePatchesSettings",
+    "FPCGExLandscapeWeightPatchDetails": "UPCGExWriteLandscapeTexturePatchesSettings"
+  },
+  "enums": {
+    "EPCGExAxis": {
+      "values": [
+        {
+          "name": "Forward",
+          "display_name": "Forward",
+          "tooltip": "Forward (X+)."
+        },
+        {
+          "name": "Backward",
+          "display_name": "Backward",
+          "tooltip": "Backward (X-)."
+        },
+        {
+          "name": "Right",
+          "display_name": "Right",
+          "tooltip": "Right (Y+)"
+        },
+        {
+          "name": "Left",
+          "display_name": "Left",
+          "tooltip": "Left (Y-)"
+        },
+        {
+          "name": "Up",
+          "display_name": "Up",
+          "tooltip": "Up (Z+)"
+        },
+        {
+          "name": "Down",
+          "display_name": "Down",
+          "tooltip": "Down (Z-)"
+        }
+      ]
+    },
+    "EPCGExInputValueType": {
+      "values": [
+        {
+          "name": "Constant",
+          "display_name": "Constant",
+          "tooltip": "Use a constant, user-defined value."
+        },
+        {
+          "name": "Attribute",
+          "display_name": "Attribute",
+          "tooltip": "Read the value from the input data."
+        }
+      ]
+    },
+    "EPCGExLandscapeEditLayerSelection": {
+      "values": [
+        {
+          "name": "All",
+          "display_name": "All",
+          "tooltip": "Every visible edit layer: the landscape as displayed."
+        },
+        {
+          "name": "Exclude",
+          "display_name": "Exclude",
+          "tooltip": "Every visible edit layer except the listed ones."
+        },
+        {
+          "name": "Include",
+          "display_name": "Include",
+          "tooltip": "Only the listed edit layers."
+        },
+        {
+          "name": "Below",
+          "display_name": "Below",
+          "tooltip": "Only the edit layers stacked below the named one."
+        }
+      ]
+    },
+    "EPCGExLandscapePatchGrouping": {
+      "values": [
+        {
+          "name": "PerTexture",
+          "display_name": "One per Texture",
+          "tooltip": "Each texture stamped on a placement gets its own patch component. Textures are free to differ in resolution."
+        },
+        {
+          "name": "PerPoint",
+          "display_name": "One per Point",
+          "tooltip": "Each placement gets a single patch component holding all of its textures, which must share one resolution."
+        }
+      ]
+    },
+    "EPCGExLandscapeSplineActorScope": {
+      "values": [
+        {
+          "name": "PerCluster",
+          "display_name": "Per Cluster",
+          "tooltip": "One landscape spline actor per cluster."
+        },
+        {
+          "name": "PerVtxGroup",
+          "display_name": "Per Vtx Group",
+          "tooltip": "One landscape spline actor per Vtx dataset; every cluster built from it lands in the same actor."
+        }
+      ]
+    },
+    "EPCGExLandscapeSplineRotationMode": {
+      "values": [
+        {
+          "name": "Auto",
+          "display_name": "Auto",
+          "tooltip": "Tangent axis runs through the connected edges: along the single edge at a leaf, bisecting the straightest pair elsewhere."
+        },
+        {
+          "name": "FromTransform",
+          "display_name": "From Transform",
+          "tooltip": "Tangent axis is an axis of the vtx transform."
+        }
+      ]
+    },
+    "EPCGExLandscapeSplinesMissingLayer": {
+      "values": [
+        {
+          "name": "Skip",
+          "display_name": "Skip",
+          "tooltip": "Leave the landscape untouched and warn. The splines still exist and can be applied later from the Landscape mode."
+        },
+        {
+          "name": "Create",
+          "display_name": "Create Splines Layer",
+          "tooltip": "Add a Splines edit layer to the landscape, then request the procedural update. Non-destructive."
+        },
+        {
+          "name": "Bake",
+          "display_name": "Bake Into Editing Layer",
+          "tooltip": "Rasterize the splines straight into the landscape's current editing layer. Destructive: later edits to the splines do not undo this."
+        }
+      ]
+    },
+    "EPCGExLandscapeSplineTangentLengthMode": {
+      "values": [
+        {
+          "name": "EdgeLength",
+          "display_name": "Edge Length",
+          "tooltip": "Both tangent lengths equal the edge length times a scale, the engine's own default."
+        },
+        {
+          "name": "Attribute",
+          "display_name": "Attribute",
+          "tooltip": "Tangent lengths are read per edge; a value of zero or less falls back to the edge length."
+        }
+      ]
+    },
+    "EPCGExPointBoundsSource": {
+      "values": [
+        {
+          "name": "ScaledBounds",
+          "display_name": "Scaled Bounds",
+          "tooltip": "Bounds with the point scale applied"
+        },
+        {
+          "name": "DensityBounds",
+          "display_name": "Density Bounds",
+          "tooltip": "Scaled bounds expanded by steepness"
+        },
+        {
+          "name": "Bounds",
+          "display_name": "Bounds",
+          "tooltip": "Raw bounds, unscaled"
+        },
+        {
+          "name": "Center",
+          "display_name": "Center",
+          "tooltip": "A negligible box around the point center (0.002 units)."
+        }
+      ]
+    },
+    "EPCGExTextureFrameAspect": {
+      "values": [
+        {
+          "name": "BestFit",
+          "display_name": "Best Fit",
+          "tooltip": "The frame is the fitted rectangle. Each side gets an element count in proportion to its length, so texels stay close to square."
+        },
+        {
+          "name": "Square",
+          "display_name": "Square (1:1)",
+          "tooltip": "The short side of the fitted rectangle grows around its center to match the long one. Both sides get the same element count."
+        }
+      ]
+    }
+  },
+  "entries": {
+    "UPCGExCreateLandscapeSplineSettings": {
+      "id": "UPCGExCreateLandscapeSplineSettings",
+      "name": "Cluster : Create Landscape Spline",
+      "category": "Cluster",
+      "plugin": "PCGExElementsLandscape",
+      "module": "PCGExElementsLandscape",
+      "classification": "node",
+      "purpose": "Presses a cluster's shape into the terrain. Each cluster becomes a landscape spline network in a spline actor, which the landscape then rasterizes: raising, lowering and painting along it. Width, falloff, paint layer and the raise and lower switches are constants or attributes, read per Vtx for control points and per edge for segments.",
+      "situation": "A road, river or path network that already exists as a cluster and should carve and paint the landscape under it.",
+      "mechanism": {
+        "text": "Each Vtx becomes one control point and each edge one segment, so the spline has the cluster's connectivity as it is. A control point has a single tangent axis, and every segment attached to it enters along that axis, which is what shapes a junction. Clusters are built into landscape spline actors in the landscape's level. When the clusters and settings lead to the same splines as last generation, the existing actors are kept and the landscape is left alone; otherwise they are removed and rebuilt. The cluster passes through unchanged."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "Vtx",
+            "note": "The Vtx datasets of the clusters to build.",
+            "required": "always"
+          },
+          {
+            "label": "Edges",
+            "note": "The Edges datasets paired with them.",
+            "required": "always"
+          },
+          {
+            "label": "Landscape",
+            "note": "Landscape data, or points or attribute sets holding a landscape actor reference. The spline actors register with the first loaded landscape found.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Vtx",
+            "note": "The input Vtx, forwarded unchanged."
+          },
+          {
+            "label": "Edges",
+            "note": "The input Edges, forwarded unchanged."
+          },
+          {
+            "label": "Landscape Splines",
+            "note": "One landscape spline data per spline actor, tagged like the Vtx data it was built from."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "ActorScope": {
+          "display": "Actor Scope",
+          "type": "EPCGExLandscapeSplineActorScope",
+          "tooltip": "How clusters are grouped into landscape spline actors. Every actor registers with the landscape found on the Landscape pin.",
+          "default": "EPCGExLandscapeSplineActorScope::PerCluster",
+          "enum": "EPCGExLandscapeSplineActorScope",
+          "overridable": true
+        },
+        "LandscapeReferenceAttribute": {
+          "display": "Landscape Reference Attribute",
+          "type": "FName",
+          "tooltip": "Attribute holding a landscape actor reference, read when the Landscape pin carries points or attribute sets instead of landscape data.",
+          "default": "TEXT(\"ActorReference\")",
+          "overridable": true
+        },
+        "RotationMode": {
+          "display": "Rotation Mode",
+          "type": "EPCGExLandscapeSplineRotationMode",
+          "tooltip": "Where each control point's tangent axis comes from. Every segment meeting at a vtx enters along that one axis.",
+          "default": "EPCGExLandscapeSplineRotationMode::Auto",
+          "enum": "EPCGExLandscapeSplineRotationMode",
+          "overridable": true,
+          "semantics": "Under Auto a junction's axis runs through the two edges closest to forming a straight line, and the remaining branches bend to enter along it. From Transform hands that choice to the Vtx rotation, which upstream nodes can set per junction."
+        },
+        "RotationAxis": {
+          "display": "Rotation Axis",
+          "type": "EPCGExAxis",
+          "tooltip": "Vtx transform axis used as the tangent axis.",
+          "default": "EPCGExAxis::Forward",
+          "enum": "EPCGExAxis",
+          "overridable": true,
+          "edit_condition": "RotationMode == EPCGExLandscapeSplineRotationMode::FromTransform",
+          "edit_condition_hides": true
+        },
+        "Width": {
+          "display": "Width",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Half-width of the spline at each vtx, in world units.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"Width\"), 1000.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "SideFalloff": {
+          "display": "Side Falloff",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Distance over which the spline blends into the surrounding terrain on each side.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"SideFalloff\"), 1000.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "EndFalloff": {
+          "display": "End Falloff",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Falloff distance past a dead-end vtx. Ignored at vtx with more than one edge.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"EndFalloff\"), 2000.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ],
+          "semantics": "Read on every Vtx and only used at dead ends, so a single constant serves a whole network."
+        },
+        "LayerWidthRatio": {
+          "display": "Layer Width Ratio",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Paint layer width as a ratio of the half-width.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"LayerWidthRatio\"), 1.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "LayerName": {
+          "display": "Layer Name",
+          "type": "FPCGExInputShorthandSelectorName",
+          "tooltip": "Landscape paint layer painted under each control point. None paints nothing.",
+          "default": "FPCGExInputShorthandSelectorName(FName(\"LayerName\"), NAME_None)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "FName",
+              "default": "NAME_None"
+            }
+          ]
+        },
+        "RaiseTerrain": {
+          "display": "Raise Terrain",
+          "type": "FPCGExInputShorthandSelectorBoolean",
+          "tooltip": "Whether the control point raises terrain below it.",
+          "default": "FPCGExInputShorthandSelectorBoolean(FName(\"RaiseTerrain\"), true, false)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "bool",
+              "default": "false"
+            }
+          ]
+        },
+        "LowerTerrain": {
+          "display": "Lower Terrain",
+          "type": "FPCGExInputShorthandSelectorBoolean",
+          "tooltip": "Whether the control point lowers terrain above it.",
+          "default": "FPCGExInputShorthandSelectorBoolean(FName(\"LowerTerrain\"), true, false)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "bool",
+              "default": "false"
+            }
+          ]
+        },
+        "TangentLengthMode": {
+          "display": "Tangent Length Mode",
+          "type": "EPCGExLandscapeSplineTangentLengthMode",
+          "tooltip": "How each segment's tangent lengths are chosen. Signs are resolved by the engine from the control point rotations.",
+          "default": "EPCGExLandscapeSplineTangentLengthMode::EdgeLength",
+          "enum": "EPCGExLandscapeSplineTangentLengthMode",
+          "overridable": true,
+          "semantics": "Tangent lengths are read from edges, never from Vtx. Start and end follow the edge's own start and end Vtx."
+        },
+        "TangentLengthScale": {
+          "display": "Tangent Length Scale",
+          "type": "double",
+          "tooltip": "Multiplier applied to the edge length.",
+          "default": "1",
+          "overridable": true,
+          "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::EdgeLength",
+          "edit_condition_hides": true
+        },
+        "StartTangentLength": {
+          "display": "Start Tangent Length",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Tangent length at the edge's start vtx.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"StartTangentLength\"), 0.f)",
+          "overridable": true,
+          "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::Attribute",
+          "edit_condition_hides": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "EndTangentLength": {
+          "display": "End Tangent Length",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Tangent length at the edge's end vtx.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"EndTangentLength\"), 0.f)",
+          "overridable": true,
+          "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::Attribute",
+          "edit_condition_hides": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "SegmentLayerName": {
+          "display": "Segment Layer Name",
+          "type": "FPCGExInputShorthandSelectorName",
+          "tooltip": "Landscape paint layer painted along each segment. None paints nothing.",
+          "default": "FPCGExInputShorthandSelectorName(FName(\"LayerName\"), NAME_None)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "FName",
+              "default": "NAME_None"
+            }
+          ]
+        },
+        "SegmentRaiseTerrain": {
+          "display": "Segment Raise Terrain",
+          "type": "FPCGExInputShorthandSelectorBoolean",
+          "tooltip": "Whether the segment raises terrain below it.",
+          "default": "FPCGExInputShorthandSelectorBoolean(FName(\"RaiseTerrain\"), true, false)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "bool",
+              "default": "false"
+            }
+          ]
+        },
+        "SegmentLowerTerrain": {
+          "display": "Segment Lower Terrain",
+          "type": "FPCGExInputShorthandSelectorBoolean",
+          "tooltip": "Whether the segment lowers terrain above it.",
+          "default": "FPCGExInputShorthandSelectorBoolean(FName(\"LowerTerrain\"), true, false)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "bool",
+              "default": "false"
+            }
+          ]
+        },
+        "bApplyToLandscape": {
+          "display": "Apply to Landscape",
+          "type": "bool",
+          "tooltip": "Push the splines onto the landscape once every actor is built. A landscape that already has a Splines edit layer refreshes on its own when a spline actor registers, toggle or not.",
+          "default": "true",
+          "overridable": true,
+          "semantics": "Applying goes through the landscape's Splines edit layer and covers every spline registered with the landscape, hand-placed ones included.",
+          "interacts_with": [
+            "MissingLayerPolicy"
+          ]
+        },
+        "MissingLayerPolicy": {
+          "display": "Missing Layer Policy",
+          "type": "EPCGExLandscapeSplinesMissingLayer",
+          "tooltip": "What to do when the landscape has no Splines edit layer to drive.",
+          "default": "EPCGExLandscapeSplinesMissingLayer::Skip",
+          "enum": "EPCGExLandscapeSplinesMissingLayer",
+          "overridable": true,
+          "edit_condition": "bApplyToLandscape",
+          "edit_condition_hides": true,
+          "semantics": "Only consulted when the landscape has no Splines edit layer.",
+          "trap": "Bake Into Editing Layer is destructive and repeats: every generation that rebuilds the splines rasterizes again into the current editing layer, on top of the previous result, and a baked deformation has no layer of its own for a read to leave out."
+        },
+        "PostProcessFunctionNames": {
+          "display": "Post Process Function Names",
+          "type": "TArray<FName>",
+          "tooltip": "Parameter-less, CallInEditor functions called on every created spline actor once it is built.",
+          "advanced": true,
+          "semantics": "Called on actors created this generation. Actors kept from the previous generation are not called again."
+        }
+      },
+      "inherits": [
+        "UPCGExClustersProcessorSettings",
+        "UPCGExPointsProcessorSettings",
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "anchor": "whats_it_for",
+          "style": "success",
+          "text": "If you have used [Cluster to Zone Graph](https://pcgex.gitbook.io/pcgex/zone-graph/node-library/cluster-to-zone-graph), you know this node: it is close to a one-to-one port and is driven the same way. Vtx and Edges go in and come back out unchanged, values are constants or attributes read per Vtx and per edge, and what the node built is kept from one generation to the next. What differs is the target: Zone Graph turns junctions into polygons and the chains between them into roads, where a landscape spline keeps one control point per Vtx and one segment per edge."
+        },
+        {
+          "anchor": "whats_it_for",
+          "style": "info",
+          "text": "Editor only. Landscape splines cannot be authored in a game world or a cooked build."
+        },
+        {
+          "anchor": "mechanism",
+          "style": "warning",
+          "text": "Applied splines change the merged landscape. A graph that also reads the landscape leaves the `Splines` edit layer out of its **Read Landscape Layers** selection, or it samples its own output."
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-landscape/clusters-to-landscape-splines.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/clusters-to-landscape-splines"
+        },
+        {
+          "path": "working-with-landscape/reading-a-landscape-you-write-to.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/create-landscape-spline",
+      "source": {
+        "file": "PCGExElementsLandscape/Public/Elements/PCGExCreateLandscapeSpline.h",
+        "hash": "5a96c93824a4e5f66e76bfdf7c6812c60bb8c175"
+      }
+    },
+    "UPCGExPointsToTextureFrameSettings": {
+      "id": "UPCGExPointsToTextureFrameSettings",
+      "name": "Points to Texture Frame",
+      "plugin": "PCGExElementsLandscape",
+      "module": "PCGExElementsLandscape",
+      "classification": "node",
+      "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch. A texture generator has to be told its transform and its element count per side; this node derives both from the points, so the texture is laid over them as tightly as their shape allows and its texels are spent where the data is. Several inputs are fitted together, as one frame.",
+      "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
+      "mechanism": {
+        "text": "One execution reads every point on the input and outputs single-row attribute sets, one value each. The rectangle is fitted in the XY plane and turned to the points, keeping the orientation closest to world X; its size then comes from the point bounds along those axes, plus Bounds Expansion. The transform holds the rectangle's center, its yaw, and half its size as scale, which is how PCG texture data maps a texture onto the world. No points, or a rectangle left with no area, outputs nothing."
+      },
+      "off_label": [
+        {
+          "claim": "The frame is an oriented bounding rectangle like any other: TextureTransform can drive anything that takes a transform to place or size something over a set of points.",
+          "grounded_in": "PCGExPointsToTextureFrame::StageValue writes the transform as a plain single-row attribute set, and nothing ties it to a texture consumer."
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "Points to frame. Every input lands in the same single frame.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "NumElementsX",
+            "note": "Attribute set holding one integer, in an attribute named after the pin: the element count along the frame's X axis."
+          },
+          {
+            "label": "NumElementsY",
+            "note": "The same, along the frame's Y axis."
+          },
+          {
+            "label": "TextureTransform",
+            "note": "Attribute set holding one transform: the frame's center, its yaw, and half its size as scale."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "BoundsSource": {
+          "display": "Bounds Source",
+          "type": "EPCGExPointBoundsSource",
+          "tooltip": "Point bounds the frame has to contain. The orientation of the frame is fitted on point positions alone.",
+          "default": "EPCGExPointBoundsSource::ScaledBounds",
+          "enum": "EPCGExPointBoundsSource",
+          "overridable": true
+        },
+        "BoundsExpansion": {
+          "display": "Bounds Expansion",
+          "type": "FVector2D",
+          "tooltip": "World units added to each side of the fitted rectangle, along its own axes. Negative values inset.",
+          "default": "FVector2D::ZeroVector",
+          "overridable": true
+        },
+        "Aspect": {
+          "display": "Aspect",
+          "type": "EPCGExTextureFrameAspect",
+          "tooltip": "Shape of the frame, and how the element counts are shared between its sides.",
+          "default": "EPCGExTextureFrameAspect::BestFit",
+          "enum": "EPCGExTextureFrameAspect",
+          "overridable": true,
+          "semantics": "Without `Desired Texel Size`, Best Fit changes the element counts and leaves the frame alone, and Square changes the frame and leaves the counts alone. With it, each side's count comes from the texel size, and the frame, squared first under Square, grows around its center to whole texels."
+        },
+        "MaxElements": {
+          "display": "Max Elements",
+          "type": "int32",
+          "tooltip": "Element count of the frame's longest side; with Desired Texel Size, the most a side can get.",
+          "default": "512",
+          "overridable": true,
+          "semantics": "A texture patch has the resolution of the texture it is written from, so this is also the resolution of the landscape edit along the frame's long side, or the most it can reach while `Desired Texel Size` is on."
+        },
+        "DesiredTexelSize": {
+          "display": "Desired Texel Size",
+          "type": "double",
+          "tooltip": "When enabled, the world size of a texel: each side gets the count it needs and the frame grows to whole texels. Texels get coarser when the long side would need more than Max Elements.",
+          "default": "50",
+          "overridable": true,
+          "edit_condition": "bDesiredTexels"
+        }
+      },
+      "inherits": [
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "anchor": "pins",
+          "style": "warning",
+          "text": "The outputs are named after the texture generator overrides they feed, on the stock Custom HLSL node and on Kweave's [HLSL](https://pcgex.gitbook.io/pcgex/kweave/node-library/hlsl) node alike: `Num Elements X`, `Num Elements Y` and `Texture Transform`. The generator ignores a wired `Texture Transform` while its `Override Texture Transform` is off, and lays the texture over the bounds the graph executes in."
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-landscape/frames-and-placements.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements"
+        },
+        {
+          "path": "node-library/landscape/write-landscape-texture-patches.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame",
+      "source": {
+        "file": "PCGExElementsLandscape/Public/Elements/PCGExPointsToTextureFrame.h",
+        "hash": "7be5ca4a23478aa1ce1e796ea84cfb5a531aecd7"
+      }
+    },
+    "UPCGExReadLandscapeLayersSettings": {
+      "id": "UPCGExReadLandscapeLayersSettings",
+      "name": "Read Landscape Layers",
+      "plugin": "PCGExElementsLandscape",
+      "module": "PCGExElementsLandscape",
+      "classification": "node",
+      "purpose": "Gives a graph the terrain it should react to, which is not always the terrain as displayed. The node merges a selection of the landscape's edit layers over a region, so a graph that writes to an edit layer of its own leaves that layer out and reads the same thing on every generation. The same selection reads a landscape before its detail pass, or only its base, for graphs that never write at all.",
+      "situation": "A graph that samples the landscape and also writes patches or splines to it, and must not react to its own output.",
+      "mechanism": {
+        "text": "One execution merges the selected visible edit layers over the region into one surface holding heights and, when asked, paint layer weights. The surface is a snapshot: nothing downstream reads the landscape again. The node runs on every generation and compares the stored state of the layers it selected with last time; while that state holds it outputs the previous surface, which keeps every node after it cached. A region that misses the loaded landscape outputs nothing."
+      },
+      "off_label": [
+        {
+          "claim": "Two of these nodes with selections that differ by one edit layer, compared downstream, isolate what that layer contributes: its sculpted height or its paint, on its own.",
+          "grounded_in": "PCGExLandscapeLayersReader::SelectEditLayers builds the active set per request, and ReadLayers renders only the layers its own request selected."
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "Landscape",
+            "note": "Landscape data, or points or attribute sets holding a landscape actor reference. The first loaded landscape found is the one read.",
+            "required": "always"
+          },
+          {
+            "label": "Bounds",
+            "note": "Spatial data whose combined bounds are the region. Left empty, the region is the bounds of the component running the graph. The pin is only there while Unbounded is off.",
+            "required": "optional"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "One landscape layers surface, a data type of its own that is accepted wherever a surface is."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "LandscapeReferenceAttribute": {
+          "display": "Landscape Reference Attribute",
+          "type": "FName",
+          "tooltip": "Attribute holding the landscape actor reference, when the Landscape pin carries points or attribute sets.",
+          "default": "TEXT(\"ActorReference\")",
+          "overridable": true
+        },
+        "LayerSelection": {
+          "display": "Layer Selection",
+          "type": "EPCGExLandscapeEditLayerSelection",
+          "tooltip": "Which edit layers are merged into the read. Hidden edit layers are never read.",
+          "default": "EPCGExLandscapeEditLayerSelection::Exclude",
+          "enum": "EPCGExLandscapeEditLayerSelection",
+          "semantics": "The lists name edit layers, the slots of the stack in Landscape mode, never paint layers. A selection that ends up taking every visible layer is copied from what the landscape already stores; leaving one out turns the read into a GPU render that blocks the editor, once for heights and once more for paint layers.",
+          "trap": "The default is Exclude with an empty list, which reads everything, the graph's own layer included. A graph that writes back needs its layer named.",
+          "interacts_with": [
+            "EditLayers",
+            "BelowLayer",
+            "bReadPaintLayers",
+            "bRenderBrushes"
+          ]
+        },
+        "EditLayers": {
+          "display": "Edit Layers",
+          "type": "TArray<FName>",
+          "tooltip": "Edit layer names to exclude or include. A name the landscape does not have is ignored.",
+          "edit_condition": "LayerSelection == EPCGExLandscapeEditLayerSelection::Exclude || LayerSelection == EPCGExLandscapeEditLayerSelection::Include",
+          "edit_condition_hides": true,
+          "semantics": "Excluding a layer that does not exist yet is safe, so a graph can exclude the layer it is about to create. A mistyped name is skipped the same way."
+        },
+        "BelowLayer": {
+          "display": "Below Layer",
+          "type": "FName",
+          "tooltip": "Only the edit layers stacked below this one are read. Every layer is read while the landscape has no such layer.",
+          "default": "NAME_None",
+          "overridable": true,
+          "edit_condition": "LayerSelection == EPCGExLandscapeEditLayerSelection::Below",
+          "edit_condition_hides": true,
+          "semantics": "Layers are counted in stack order, so naming the graph's patch layer reads the terrain under it and also drops whatever is stacked above."
+        },
+        "bUnbounded": {
+          "display": "Unbounded",
+          "type": "bool",
+          "tooltip": "Read every loaded landscape component. When off, reads the combined bounds of the Bounds inputs, or the executing component's bounds when nothing is connected.",
+          "default": "false",
+          "semantics": "Removes the Bounds pin. The read then grows with the loaded landscape, and a partial selection renders all of it."
+        },
+        "bReadPaintLayers": {
+          "display": "Read Paint Layers",
+          "type": "bool",
+          "tooltip": "Read paint layer weights along with heights. Off spares the second of the two renders a partial layer selection costs.",
+          "default": "true",
+          "semantics": "Off, the surface holds no weights, so Write Layer Weights has nothing to write. Write Physical Material still reads every paint layer on its own.",
+          "interacts_with": [
+            "PaintLayers",
+            "Output"
+          ]
+        },
+        "PaintLayers": {
+          "display": "Paint Layers",
+          "type": "TArray<FName>",
+          "tooltip": "Paint layers to read. Empty reads all of them.",
+          "edit_condition": "bReadPaintLayers",
+          "edit_condition_hides": true,
+          "semantics": "Narrows what the surface hands out, and has no say in which edit layers are merged. Write Physical Material reads every paint layer whatever is listed, since the dominant layer is decided across all of them."
+        },
+        "Output": {
+          "display": "Output",
+          "type": "FPCGExLandscapeLayersOutputDetails",
+          "tooltip": "What the surface hands to the points projected on it or made from it.",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "bHeightOnly",
+              "display": "Height Only",
+              "type": "bool",
+              "tooltip": "Return the surface position only, without its normal.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteLayerWeights",
+              "display": "Write Layer Weights",
+              "type": "bool",
+              "tooltip": "One float attribute per paint layer, named after it.",
+              "default": "true"
+            },
+            {
+              "name": "bWritePhysicalMaterial",
+              "display": "Write Physical Material",
+              "type": "bool",
+              "tooltip": "Write the physical material of the dominant paint layer under each point to the 'PhysicalMaterial' attribute.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteActorReference",
+              "display": "Write Actor Reference",
+              "type": "bool",
+              "tooltip": "Write the landscape proxy under each point to the 'ActorReference' attribute.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteComponentCoordinates",
+              "display": "Write Component Coordinates",
+              "type": "bool",
+              "tooltip": "Write the landscape component coordinates under each point to 'ComponentX' and 'ComponentY'.",
+              "default": "false"
+            }
+          ],
+          "semantics": "These switches are carried by the surface and applied when a node queries it, so the attributes appear on the output of whichever node projects on the surface or converts it to points. Layer weights are one float attribute per paint layer, from 0 to 1.",
+          "trap": "A point outside the region, or over a landscape component that was not loaded, is not projected at all: the surface holds no terrain there."
+        },
+        "bRenderBrushes": {
+          "display": "Render Brushes",
+          "type": "bool",
+          "tooltip": "Also render the Blueprint brushes of the edit layers that are read.",
+          "default": "true",
+          "overridable": true,
+          "advanced": true,
+          "semantics": "Off, even a selection of every visible layer is rendered instead of copied, since it no longer equals the landscape as displayed."
+        }
+      },
+      "inherits": [
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "anchor": "whats_it_for",
+          "style": "info",
+          "text": "Editor only. Edit layers do not exist in a game world or a cooked build, and the node outputs nothing there."
+        },
+        {
+          "anchor": "EditLayers",
+          "style": "warning",
+          "text": "`Edit Layers` and `Paint Layers` are unrelated lists. A paint layer's name here matches no edit layer and is skipped, which under Exclude leaves the read wider than intended."
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-landscape/reading-a-landscape-you-write-to.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
+        },
+        {
+          "path": "working-with-landscape/the-landscape-layers-surface.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/the-landscape-layers-surface"
+        },
+        {
+          "path": "node-library/landscape/write-landscape-texture-patches.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/read-landscape-layers",
+      "source": {
+        "file": "PCGExElementsLandscape/Public/Elements/PCGExReadLandscapeLayers.h",
+        "hash": "a07dcc3f5a5d581656051b277d8f4044f260fe3c"
+      }
+    },
+    "UPCGExWriteLandscapeTexturePatchesSettings": {
+      "id": "UPCGExWriteLandscapeTexturePatchesSettings",
+      "name": "Write Landscape Texture Patches",
+      "plugin": "PCGExElementsLandscape",
+      "module": "PCGExElementsLandscape",
+      "classification": "node",
+      "covers": [
+        "FPCGExLandscapeHeightPatchDetails",
+        "FPCGExLandscapeWeightLayerDetails",
+        "FPCGExLandscapeWeightPatchDetails",
+        "FPCGExLandscapeVisibilityPatchDetails"
+      ],
+      "purpose": "Turns textures a graph holds in memory into landscape edits. Each input pin reads one channel of its textures and writes it to one target: the height, a paint layer, or the visibility layer that cuts holes. The texels are copied on the GPU into texture patches the node creates in a patch edit layer, with no texture asset saved along the way, and a patch lands on its texture's own transform or on a placement point.",
+      "situation": "A graph that generates or processes textures and needs them applied to the terrain as patches it can regenerate.",
+      "mechanism": {
+        "text": "Every texture written becomes, or joins, a texture patch component on the target actor, bound to the patch edit layer. A patch has one frame, one resolution and at most one texture per target. Without placements, textures that share a frame and a resolution are grouped into one patch; with placements, each point supplies a frame and the textures are stamped on it. The node runs on every generation and rewrites the components it made last time in place. Its dependency output orders downstream nodes after the patches exist, not after the landscape has merged them."
+      },
+      "off_label": [
+        {
+          "claim": "With Use Placements on and one small texture per pin, a point set becomes a field of identical stamps, craters or mounds, each sized and turned by its own point.",
+          "grounded_in": "PickTexture returns a source's lone texture for every frame, and GatherPlacements builds one frame per point from its transform and bounds."
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "Placement",
+            "note": "Present when Use Placements is on. Points, one frame each: the point's bounds, scaled and turned by its transform. Replaces each texture's own transform.",
+            "required": "optional"
+          },
+          {
+            "label": "Landscape",
+            "note": "Landscape data, or points or attribute sets holding a landscape actor reference. The first loaded landscape found is the one written to.",
+            "required": "always"
+          },
+          {
+            "label": "Height",
+            "note": "Textures written to the landscape's height, one channel each.",
+            "required": "optional"
+          },
+          {
+            "label": "Weight0, Weight1, ...",
+            "note": "One pin per entry of Weights > Layers. Textures written to the paint layer of the entry at the pin's index.",
+            "required": "optional"
+          },
+          {
+            "label": "Visibility",
+            "note": "Textures written to the visibility layer. The landscape is cut where the merged value is high.",
+            "required": "optional"
+          },
+          {
+            "label": "Alpha",
+            "note": "Always present, and read only while Alpha is on. Mask textures: one masks every patch; several go to the patch sharing their frame, or pair with the placements in order.",
+            "required": "optional"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Placement",
+            "note": "The placement points, each holding a reference to what was written on it. Forwarded even when nothing was written.",
+            "condition": "when Use Placements is on"
+          },
+          {
+            "label": "Patches",
+            "note": "An attribute set with one entry per texture written: ComponentReference, Pin and Layer.",
+            "condition": "when Output Patch Set is on"
+          },
+          {
+            "label": "Execution Dependency",
+            "note": "Carries no data. Orders a node after the patches are in place."
+          }
+        ],
+        "dynamic": "The pin set follows the settings: one weight pin per entry of Weights > Layers, and the Placement and Patches pins appear with their switches."
+      },
+      "settings": {
+        "LandscapeReferenceAttribute": {
+          "display": "Landscape Reference Attribute",
+          "type": "FName",
+          "tooltip": "Attribute holding the landscape actor reference, when the Landscape pin carries points or attribute sets.",
+          "default": "TEXT(\"ActorReference\")",
+          "overridable": true
+        },
+        "EditLayer": {
+          "display": "Edit Layer",
+          "type": "FName",
+          "tooltip": "Patch edit layer the patches go to. Created on top of the stack when the landscape has none by that name.",
+          "default": "TEXT(\"PCG_Patches\")",
+          "overridable": true,
+          "semantics": "This is the name to leave out in Read Landscape Layers when the same graph reads the landscape. A name that already belongs to another kind of edit layer is refused instead of reused."
+        },
+        "Height": {
+          "display": "Height",
+          "type": "FPCGExLandscapeHeightPatchDetails",
+          "tooltip": "When enabled, the Height input is written to the landscape's height.",
+          "overridable": true,
+          "edit_condition": "bInfluenceHeight",
+          "see": "FPCGExLandscapeHeightPatchDetails",
+          "semantics": "World Units reads the texel value as the height, so the texture needs a format that stores values outside 0 to 1. Native Packed Height copies the texture whole, across red and green.",
+          "trap": "An 8-bit texture read as World Units moves the terrain by less than a unit. Generate heights into a float format, or keep the texture and switch to Zero to One."
+        },
+        "Weights": {
+          "display": "Weights",
+          "type": "FPCGExLandscapeWeightPatchDetails",
+          "tooltip": "When enabled, the Weight inputs are written to the landscape's paint layers.",
+          "overridable": true,
+          "edit_condition": "bInfluenceWeights",
+          "see": "FPCGExLandscapeWeightPatchDetails",
+          "semantics": "The weight pins are labelled by position in Layers, so renaming an entry's paint layer keeps its wire and reordering entries does not. An entry whose Layer is None is skipped. The visibility layer cannot be named here: only the Visibility pin writes it."
+        },
+        "Visibility": {
+          "display": "Visibility",
+          "type": "FPCGExLandscapeVisibilityPatchDetails",
+          "tooltip": "When enabled, the Visibility input is written to the landscape's visibility layer, which cuts holes where it is high.",
+          "overridable": true,
+          "edit_condition": "bInfluenceVisibility",
+          "see": "FPCGExLandscapeVisibilityPatchDetails"
+        },
+        "bUsePlacements": {
+          "display": "Use Placements",
+          "type": "bool",
+          "tooltip": "Place patches from the points of a Placement pin, forwarded with references to the patches they received.",
+          "default": "false",
+          "semantics": "A pin holding one texture stamps it on every placement. A pin holding several pairs them with the placements in order, and whichever side is longer has its extras left unwritten.",
+          "interacts_with": [
+            "PlacementPatches",
+            "PropertyOverrideDescriptions"
+          ]
+        },
+        "PlacementPatches": {
+          "display": "Placement Patches",
+          "type": "EPCGExLandscapePatchGrouping",
+          "tooltip": "How many patch components a placement gets.",
+          "default": "EPCGExLandscapePatchGrouping::PerTexture",
+          "enum": "EPCGExLandscapePatchGrouping",
+          "overridable": true,
+          "edit_condition": "bUsePlacements",
+          "semantics": "Also decides the reference attributes on the Placement output: ComponentReference under One per Point, and under One per Texture one attribute per input pin, named after the pin with a Patch suffix (HeightPatch, Weight0Patch, VisibilityPatch)."
+        },
+        "PropertyOverrideDescriptions": {
+          "display": "Property Override Descriptions",
+          "type": "TArray<FPCGObjectPropertyOverrideDescription>",
+          "tooltip": "Patch properties set from placement attributes, on every patch a placement receives.",
+          "edit_condition": "bUsePlacements",
+          "semantics": "Values are read from the placement point of each patch, so the list does nothing without placements."
+        },
+        "PatchClass": {
+          "display": "Patch Class",
+          "type": "TSubclassOf<ULandscapeTexturePatch>",
+          "tooltip": "Class of the patch components. The stock texture patch when unset."
+        },
+        "FalloffMode": {
+          "display": "Falloff Mode",
+          "type": "ELandscapeTexturePatchFalloffMode",
+          "tooltip": "Shape of the area a patch affects, and of its falloff.",
+          "default": "ELandscapeTexturePatchFalloffMode::RoundedRectangle",
+          "overridable": true
+        },
+        "Falloff": {
+          "display": "Falloff",
+          "type": "float",
+          "tooltip": "World-space distance, inward from the patch border, over which its influence fades out.",
+          "default": "0",
+          "overridable": true
+        },
+        "AlphaChannel": {
+          "display": "Alpha",
+          "type": "ELandscapeTexturePatchTextureChannel",
+          "tooltip": "When enabled, this channel of the Alpha input masks all a patch writes: 0 keeps the landscape, 1 writes in full.",
+          "default": "ELandscapeTexturePatchTextureChannel::Red",
+          "overridable": true,
+          "edit_condition": "bUseAlpha",
+          "semantics": "Everything a patch writes is scaled by the mask, height and paint alike. The mask must have the resolution of the patch it masks.",
+          "trap": "A patch whose mask is missing, of another resolution or without this channel is not written at all, since writing it unmasked would cover its whole frame."
+        },
+        "Priority": {
+          "display": "Priority",
+          "type": "double",
+          "tooltip": "Order of these patches among the others of the edit layer: higher is applied later.",
+          "default": "0",
+          "overridable": true
+        },
+        "bOutputPatchSet": {
+          "display": "Output Patch Set",
+          "type": "bool",
+          "tooltip": "Add a Patches output: one entry per texture written, with its patch component, pin and paint layer.",
+          "default": "false"
+        },
+        "TargetActor": {
+          "display": "Target Actor",
+          "type": "TSoftObjectPtr<AActor>",
+          "tooltip": "Actor the patch components are created on. The graph's target actor when unset.",
+          "overridable": true,
+          "advanced": true,
+          "semantics": "The actor needs a root component: the patches attach to it and keep their own world transform."
+        },
+        "bQuietHeightFormatWarning": {
+          "display": "Quiet Height Format Warning",
+          "type": "bool",
+          "tooltip": "Suppress the warning raised when a Height texture read as world units is in a format that only holds 0 to 1.",
+          "default": "false"
+        }
+      },
+      "inherits": [
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "anchor": "whats_it_for",
+          "style": "info",
+          "text": "Editor only. Texture patches are baked into the landscape for runtime and do not exist in a game world or a cooked build."
+        },
+        {
+          "anchor": "mechanism",
+          "style": "warning",
+          "text": "A graph that also reads the landscape leaves this node's edit layer out of its **Read Landscape Layers** selection. Read with the layer in, the graph samples its own patches and reacts to them."
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-landscape/writing-texture-patches.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/writing-texture-patches"
+        },
+        {
+          "path": "working-with-landscape/frames-and-placements.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements"
+        },
+        {
+          "path": "working-with-landscape/reading-a-landscape-you-write-to.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
+        },
+        {
+          "path": "node-library/landscape/points-to-texture-frame.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches",
+      "source": {
+        "file": "PCGExElementsLandscape/Public/Elements/PCGExWriteLandscapeTexturePatches.h",
+        "hash": "d782dc19fbf7db887c696b569eb364727e4fa707"
+      }
+    }
+  }
+}

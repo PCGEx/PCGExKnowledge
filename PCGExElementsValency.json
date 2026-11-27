@@ -9271,7 +9271,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/filters",
       "source": {
         "file": "PCGExValencyFoundations/Public/Filters/PCGExValencyFilterCommon.h",
-        "hash": "0e4fa8208523fb2533ca0401752ee38f3ec564d5"
+        "hash": "377cda7ea4f977091cf976e96f329303849a8a4d"
       }
     },
     "UPCGExAffinityMapAsset": {
@@ -9314,7 +9314,7 @@
               "name": "bSymmetric",
               "display": "Symmetric",
               "type": "bool",
-              "tooltip": "When true, the reverse direction (Target→Source) uses the same weight unless explicitly overridden.",
+              "tooltip": "When true, the reverse direction (Target→Source) also gets this weight; no entry overrides another.",
               "default": "true"
             }
           ],
@@ -9350,7 +9350,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/bias/affinity-map",
       "source": {
         "file": "PCGExValencyCore/Public/PCGExAffinityMap.h",
-        "hash": "54bc701976e069a4cbe2e9f66492b997cc5b104f"
+        "hash": "cfad23419bae1e7c94f24d92a7d19c762fe3e733"
       }
     },
     "UPCGExChannelMapAsset": {
@@ -9445,7 +9445,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/bias/channel-map",
       "source": {
         "file": "PCGExValencyCore/Public/PCGExChannelMap.h",
-        "hash": "da36e7b9f4449824174cf04e8715b9c525c39ec6"
+        "hash": "d57d9893e7d0c9832bc1f823d0613faba5eee401"
       }
     },
     "UPCGExConstraintPreset": {
@@ -9981,7 +9981,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grow/strategies/grammar-growth",
       "source": {
         "file": "PCGExValencyGrammar/Public/PCGExGrowthGrammar.h",
-        "hash": "fed8f9c7ef80bb9fd663f159963b79abd5bf141f"
+        "hash": "d5ab50102a84f50a2316234dba70aa5495a5833d"
       }
     },
     "UPCGExGrammarSpawnNodeBase": {
@@ -10321,7 +10321,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar",
       "source": {
         "file": "PCGExValencyGrammar/Public/PCGExStructuralGrammar.h",
-        "hash": "569691a4db061e2a0542766a00fe263e568bda72"
+        "hash": "5adcefde31c819a692a767a298eb0e0f22a91546"
       }
     },
     "UPCGExValencyAssetStagingSettings": {
@@ -10480,7 +10480,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/output/valency-staging",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyAssetStaging.h",
-        "hash": "9595773be1b0ab3fad6aa4d151e1b62f66675d81"
+        "hash": "68540f2acf059ddd6072048a0535c8503aa4db9e"
       }
     },
     "UPCGExValencyBacktrackingSolverFactory": {
@@ -10944,7 +10944,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grow/valency-grow-cluster",
       "source": {
         "file": "PCGExValencyGrowth/Public/Elements/PCGExValencyBondingClusterGrowth.h",
-        "hash": "9afd0386c3496d5d34c9f5013c9e45bb666ecd7d"
+        "hash": "550a764650c198623425c7541abdc32d6c46a215"
       }
     },
     "UPCGExValencyBondingGenerativeSettings": {
@@ -11187,9 +11187,9 @@
         "SeedTagAttribute": {
           "display": "Seed Tag Attribute",
           "type": "FName",
-          "tooltip": "Attribute on seed points for tag-based filtering (empty = no filtering)",
+          "tooltip": "Not implemented yet: has no effect. Reserved for tag-based seed filtering.",
           "overridable": true,
-          "semantics": "Documented in the tooltip as tag-based seed filtering.",
+          "semantics": "Reserved for tag-based seed filtering, and its tooltip marks it as having no effect.",
           "trap": "Nothing reads it in this build. The property is declared and never consulted, so a name here filters nothing. Use Seed Module Name Attribute for per-seed narrowing."
         },
         "EntrySuffix": {
@@ -11377,7 +11377,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grow/valency-grow-points",
       "source": {
         "file": "PCGExValencyGrowth/Public/Elements/PCGExValencyBondingGenerative.h",
-        "hash": "710924b4a6f1c3f3b08776d771a77fdfafba708e"
+        "hash": "cce45df726e9c1c13feace5b96bc57bd682a3a88"
       }
     },
     "UPCGExValencyBondingRules": {
@@ -11855,7 +11855,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/solve",
       "source": {
         "file": "PCGExValencySolvers/Public/Elements/PCGExValencyBonding.h",
-        "hash": "20287710219c6dff7eb040b28ae0fdf68a38a952"
+        "hash": "5e3962af17562cc83e8d1adbb54b88865ebeb91d"
       }
     },
     "UPCGExValencyConnectorFilterProviderSettings": {
@@ -12674,7 +12674,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grow/strategies",
       "source": {
         "file": "PCGExValencyGrowth/Public/PCGExGrowthOperation.h",
-        "hash": "d610fc04f53cb3eb027fe1a1fc07157d16361541"
+        "hash": "711c0f15f4e758fe00ae800ae82fa762bb0bdfe9"
       }
     },
     "UPCGExValencyGrowthRandomFactory": {
@@ -13023,7 +13023,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/orbitals/valency-lattice",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyLattice.h",
-        "hash": "3537aa70912b9f450799d37db8afc2e6ffc8c1c0"
+        "hash": "0b145e3860e9160c1f5096a2df80efa11a4e0804"
       }
     },
     "UPCGExValencyLoadPropertiesSettings": {
@@ -13061,6 +13061,10 @@
           {
             "label": "Out",
             "note": "The same points, carrying one attribute per mapped property plus whichever of the name and tag outputs are on."
+          },
+          {
+            "label": "Map",
+            "note": "External resources the written properties reference, such as the Collection Map behind Collection Entry picks. Nothing comes out on it unless a written property references one."
           }
         ],
         "dynamic": null
@@ -13161,7 +13165,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/output/valency-load-properties",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyLoadProperties.h",
-        "hash": "1bf2d6ef2211066306b289eaa31554bf3d4a6f3c"
+        "hash": "b03e7eccd51546052a8e17049830ed65e6ddd8e9"
       }
     },
     "UPCGExValencyModulePresenceFilterProviderSettings": {
@@ -13851,7 +13855,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/patterns/pattern-matcher",
       "source": {
         "file": "PCGExValencyFoundations/Public/Patterns/PCGExValencyPatternMatcher.h",
-        "hash": "5c578b2990e0c68bf8e22b64660ad70d6e460535"
+        "hash": "498f8c89fb79b4920521c89edc7ef8ad699ae588"
       }
     },
     "UPCGExValencyPatternReplacementSettings": {
@@ -14103,7 +14107,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/patterns/valency-find-patterns",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyFindPatterns.h",
-        "hash": "110e8eac2ddebf9233c9e5fc909c40285a79f21c"
+        "hash": "e0962e4be3334727467bb645ea747633017eafd6"
       }
     },
     "UPCGExValencyPlanarPartitionSettings": {
@@ -14778,7 +14782,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/connectors/valency-write-connectors",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyWriteConnectors.h",
-        "hash": "263310a24c84e147dad0e2c477b6ae4958d43485"
+        "hash": "885c67839d2033a453aeacb183c74cb21cc130ab"
       }
     },
     "UPCGExValencyWriteJunctionsSettings": {
@@ -14984,7 +14988,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/connectors/valency-write-junctions",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyWriteJunctions.h",
-        "hash": "9c1d1cea334ce3f6889cf812436dc8a6f57c9a70"
+        "hash": "e38848b515ef6a0a449ee3fab59694ea46351d28"
       }
     },
     "UPCGExValencyWriteOrbitalsSettings": {
@@ -15155,7 +15159,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/orbitals/valency-write-orbitals",
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyWriteOrbitals.h",
-        "hash": "18a1b236dd7dc0df5246e42456a30f66f30c5095"
+        "hash": "eaa91a63f88d41f24cdd8d294cecce83176fcf20"
       }
     }
   }

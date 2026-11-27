@@ -1,12 +1,12 @@
 {
   "bundle_schema": "2.2.0",
-  "generated": "2026-10-22",
+  "generated": "2026-11-27",
   "plugins": [
     {
       "plugin": "KweaveBridge",
-      "version": "2.0.0",
+      "version": "2.3.0",
       "file": "KweaveBridge.json",
-      "entries": 7,
+      "entries": 14,
       "concepts": 0
     },
     {
@@ -14,6 +14,13 @@
       "version": "0.3",
       "file": "PCGExElementsClustersSketch.json",
       "entries": 3,
+      "concepts": 6
+    },
+    {
+      "plugin": "PCGExElementsLandscape",
+      "version": "0.1",
+      "file": "PCGExElementsLandscape.json",
+      "entries": 4,
       "concepts": 6
     },
     {
@@ -32,11 +39,11 @@
     },
     {
       "plugin": "PCGExtendedToolkit",
-      "version": "0.79.3",
+      "version": "0.79.8",
       "file": "PCGExtendedToolkit.json",
-      "entries": 501,
-      "concepts": 41,
-      "stale": 7
+      "entries": 510,
+      "concepts": 44,
+      "stale": 1
     }
   ]
 }

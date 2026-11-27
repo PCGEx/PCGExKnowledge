@@ -220,7 +220,7 @@
           {
             "label": "Map",
             "note": "External resources referenced by written properties, e.g. the Collection Map of Collection Entry picks.",
-            "condition": "emitted in All Found mode, or in Explicit mode when its Output Map toggle is on"
+            "condition": "emitted in All Found and Explicit modes alike, whenever a written property contributes to it"
           }
         ],
         "dynamic": null
@@ -308,13 +308,6 @@
               "display": "Explicit",
               "type": "FPCGExPropertyOutputSettings",
               "tooltip": "Explicit selection (and renaming) of the authored properties to print."
-            },
-            {
-              "name": "bOutputMap",
-              "display": "Output Map",
-              "type": "bool",
-              "tooltip": "Also emit the \"Map\" attribute set of referenced external resources; always on in AllFound mode.",
-              "default": "false"
             }
           ]
         },
@@ -362,7 +355,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/cluster-sketch/node-library/get-sketch-data",
       "source": {
         "file": "PCGExElementsClustersSketch/Public/Elements/PCGExGetSketchData.h",
-        "hash": "122a1f1a2fff01af944ee4509c1ee5ee3981343a"
+        "hash": "c0f1bd51683175070b506923522cbb03778ea48e"
       }
     },
     "UPCGExStagingLoadSketchSettings": {
@@ -420,7 +413,7 @@
           {
             "label": "Map",
             "note": "External resources referenced by written properties, e.g. the Collection Map of Collection Entry picks.",
-            "condition": "emitted in All Found mode, or in Explicit mode when its Output Map toggle is on"
+            "condition": "emitted in All Found and Explicit modes alike, whenever a written property contributes to it"
           }
         ],
         "dynamic": null
@@ -467,13 +460,6 @@
               "display": "Explicit",
               "type": "FPCGExPropertyOutputSettings",
               "tooltip": "Explicit selection (and renaming) of the authored properties to print."
-            },
-            {
-              "name": "bOutputMap",
-              "display": "Output Map",
-              "type": "bool",
-              "tooltip": "Also emit the \"Map\" attribute set of referenced external resources; always on in AllFound mode.",
-              "default": "false"
             }
           ],
           "inlined_in_panel": true
@@ -635,7 +621,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/cluster-sketch/node-library/staging-load-sketch",
       "source": {
         "file": "PCGExElementsClustersSketch/Public/Elements/PCGExStagingLoadSketch.h",
-        "hash": "81ad61ecd8bac41deefb19463604ef45e3e64212"
+        "hash": "c73230d6e946186307fd8a2bd327a197022a09f8"
       }
     }
   }

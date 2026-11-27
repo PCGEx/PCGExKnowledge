@@ -1,8 +1,9 @@
 {
   "plugin": "KweaveBridge",
-  "version": "2.0.0",
+  "version": "2.3.0",
   "aliases": {
-    "FKweaveTagFilter": "UKweaveGetMeshPointsSettings"
+    "FKweaveTagFilter": "UKweaveGetMeshPointsSettings",
+    "FKweaveTextureAssetSettings": "UKweaveSaveTextureToAssetSettings"
   },
   "enums": {
     "EKweaveGPUDispatchThreadCount": {
@@ -72,6 +73,20 @@
         }
       ]
     },
+    "EKweaveMeshSamplerNormalizeSpace": {
+      "values": [
+        {
+          "name": "MeshBounds",
+          "display_name": "Mesh Bounds",
+          "tooltip": "0 to 1 across the mesh bounds."
+        },
+        {
+          "name": "Region",
+          "display_name": "Region",
+          "tooltip": "0 to 1 across the region, clipped to the mesh bounds."
+        }
+      ]
+    },
     "EKweaveMeshSamplingMode": {
       "values": [
         {
@@ -110,6 +125,58 @@
         }
       ]
     },
+    "EKweaveNiagaraVisibility": {
+      "values": [
+        {
+          "name": "Shared",
+          "display_name": "Shared",
+          "tooltip": "Seen by All Writers readers and by readers on this component's owner chain."
+        },
+        {
+          "name": "OwnerOnly",
+          "display_name": "Owner Only",
+          "tooltip": "Seen only by readers whose attach chain reaches this component's actor (Source = Owning PCG Component)."
+        }
+      ]
+    },
+    "EKweavePolylineProjectionAxis": {
+      "values": [
+        {
+          "name": "X",
+          "display_name": "X",
+          "tooltip": "Seen along X: the boxes hold (Y, Z)."
+        },
+        {
+          "name": "Y",
+          "display_name": "Y",
+          "tooltip": "Seen along Y: the boxes hold (X, Z)."
+        },
+        {
+          "name": "Z",
+          "display_name": "Z",
+          "tooltip": "Seen along Z: the boxes hold (X, Y)."
+        }
+      ]
+    },
+    "EKweaveSelfPruningOrder": {
+      "values": [
+        {
+          "name": "LargeToSmall",
+          "display_name": "Large to Small",
+          "tooltip": "Larger points are kept first."
+        },
+        {
+          "name": "SmallToLarge",
+          "display_name": "Small to Large",
+          "tooltip": "Smaller points are kept first."
+        },
+        {
+          "name": "Random",
+          "display_name": "Random",
+          "tooltip": "Sizes are ignored: the tie-break alone orders the points."
+        }
+      ]
+    },
     "EKweaveStampKeySource": {
       "values": [
         {
@@ -126,6 +193,84 @@
           "name": "Constant",
           "display_name": "Constant",
           "tooltip": "The same key for every data."
+        }
+      ]
+    },
+    "EKweaveTextureBoundsExpansionOrder": {
+      "values": [
+        {
+          "name": "AfterTransform",
+          "display_name": "After Transform",
+          "tooltip": "Added last: the expansion stays in world units whatever the scale of Transform."
+        },
+        {
+          "name": "BeforeTransform",
+          "display_name": "Before Transform",
+          "tooltip": "Added to the bounds first: the scale of Transform then scales the expansion too."
+        }
+      ]
+    },
+    "EKweaveTextureChannel": {
+      "values": [
+        {
+          "name": "Red",
+          "display_name": "Red"
+        },
+        {
+          "name": "Green",
+          "display_name": "Green"
+        },
+        {
+          "name": "Blue",
+          "display_name": "Blue"
+        },
+        {
+          "name": "Alpha",
+          "display_name": "Alpha"
+        }
+      ]
+    },
+    "EKweaveTextureSourceFormat": {
+      "values": [
+        {
+          "name": "Auto",
+          "display_name": "Auto",
+          "tooltip": "Match the input texture's format (BGRA8, G8, G16, R16F, R32F, RGBA16F or RGBA32F)."
+        },
+        {
+          "name": "BGRA8",
+          "display_name": "BGRA8",
+          "tooltip": "8-bit RGBA."
+        },
+        {
+          "name": "G8",
+          "display_name": "G8",
+          "tooltip": "8-bit single channel."
+        },
+        {
+          "name": "G16",
+          "display_name": "G16",
+          "tooltip": "16-bit integer single channel."
+        },
+        {
+          "name": "R16F",
+          "display_name": "R16F",
+          "tooltip": "16-bit float single channel."
+        },
+        {
+          "name": "R32F",
+          "display_name": "R32F",
+          "tooltip": "32-bit float single channel."
+        },
+        {
+          "name": "RGBA16F",
+          "display_name": "RGBA16F",
+          "tooltip": "16-bit float RGBA."
+        },
+        {
+          "name": "RGBA32F",
+          "display_name": "RGBA32F",
+          "tooltip": "32-bit float RGBA."
         }
       ]
     }
@@ -561,6 +706,220 @@
         "hash": "27915902608c32f796483d8aba5ee74cac7a61d4"
       }
     },
+    "UKweaveGetTextureDataSettings": {
+      "id": "UKweaveGetTextureDataSettings",
+      "name": "Get Texture Data",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "purpose": "The vanilla Get Texture Data node, keeping its texture loaded until the PCG component or cell that ran it is cleaned up. The texture data the vanilla node outputs points at its texture without keeping it loaded, so the texture lives only while something else references it. In a PCG graph with `Use Hierarchical Generation` on, a large cell can load a texture that smaller cells read long afterward, by which time it may have been unloaded, and a cell regenerated later can be handed a cached result whose texture is gone. This node keeps the texture loaded for as long as the cell that ran it keeps its output, and loads it again on every execution instead of reusing a cached result. Overriding `Texture` per cell gives each large cell a texture of its own to share with the smaller cells inside it.",
+      "situation": "A large cell of a partitioned PCG graph loads a texture that GPU nodes in smaller cells read long after it was loaded.",
+      "mechanism": {
+        "text": "Settings and output are the vanilla node's; `Bounds Expansion`, `Bounds Expansion Order` and the warning toggles are this node's own. The texture stays loaded until the PCG component or cell that ran the node is cleaned up, and stays loaded across a regeneration of it. The node waits until the texture has finished compiling in the editor and can be rendered before it outputs anything: the texture data records the texture's size, and GPU nodes take their element count from it. Under a commandlet, where that wait would never end, the node finishes the texture's compilation itself and goes on."
+      },
+      "pins": {
+        "inputs": [],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "One texture data, as the vanilla node outputs it."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "Texture": {
+          "display": "Texture",
+          "type": "TSoftObjectPtr<UTexture>",
+          "tooltip": "A texture, a texture array or a render target.",
+          "default": "nullptr",
+          "overridable": true,
+          "semantics": "Each cell keeps only its own texture loaded, so a texture overridden per cell can be unloaded once every cell using it has been cleaned up."
+        },
+        "Transform": {
+          "display": "Transform",
+          "type": "FTransform",
+          "tooltip": "Surface transform.",
+          "default": "FTransform::Identity",
+          "overridable": true
+        },
+        "bUseAbsoluteTransform": {
+          "display": "Use Absolute Transform",
+          "type": "bool",
+          "tooltip": "Use Transform as is, instead of relative to the PCG component or cell running the graph and scaled to its bounds.",
+          "default": "false",
+          "overridable": true,
+          "semantics": "Off, the scale of `Transform` multiplies the half-size of the bounds, so a scale of 1 fits the texture to them. A cell is fitted whole: the texture spans the full cell, centered on it, even where the bounds of the PCG component cover only part of that cell. The vanilla node sizes the texture to the covered part there when the PCG graph has `Use Actor Componentless Generation` on.",
+          "interacts_with": [
+            "BoundsExpansion"
+          ]
+        },
+        "BoundsExpansion": {
+          "display": "Bounds Expansion",
+          "type": "FVector2D",
+          "tooltip": "World units added to the texture's half-size along its own X and Y. Negative values inset it.",
+          "default": "FVector2D::ZeroVector",
+          "overridable": true,
+          "semantics": "The texture then covers more than the PCG component or cell it is fitted to, and the bounds of the texture data grow with it, so a texture rendered from bounds padded by the same amount lines up with the world. With `Use Absolute Transform` on, it is added to the scale of `Transform`, which is then the half-size itself.",
+          "interacts_with": [
+            "BoundsExpansionOrder",
+            "bUseAbsoluteTransform"
+          ]
+        },
+        "BoundsExpansionOrder": {
+          "display": "Bounds Expansion Order",
+          "type": "EKweaveTextureBoundsExpansionOrder",
+          "tooltip": "Whether the scale of Transform also scales Bounds Expansion. Unused with Use Absolute Transform.",
+          "default": "EKweaveTextureBoundsExpansionOrder::AfterTransform",
+          "enum": "EKweaveTextureBoundsExpansionOrder",
+          "overridable": true,
+          "edit_condition": "!bUseAbsoluteTransform",
+          "semantics": "Both orders give the same result while the scale of `Transform` is 1.",
+          "interacts_with": [
+            "BoundsExpansion"
+          ]
+        },
+        "TextureArrayIndex": {
+          "display": "Texture Array Index",
+          "type": "int32",
+          "tooltip": "Slice read when the texture is a texture array.",
+          "default": "0",
+          "overridable": true,
+          "edit_condition": "bDisplayTextureArrayIndex",
+          "edit_condition_hides": true,
+          "semantics": "Shown only when the `Texture` set on the node is a texture array: an attribute overriding `Texture` does not show it, and the slice can then still be set through its own override."
+        },
+        "ColorChannel": {
+          "display": "Density Source Channel",
+          "type": "EPCGTextureColorChannel",
+          "tooltip": "Channel sampled as point density.",
+          "default": "EPCGTextureColorChannel::Alpha",
+          "overridable": true,
+          "edit_condition": "bUseDensitySourceChannel"
+        },
+        "Filter": {
+          "display": "Filter",
+          "type": "EPCGTextureFilter",
+          "tooltip": "Method used to determine the value for a sample based on the value of nearby texels.",
+          "default": "EPCGTextureFilter::Bilinear",
+          "overridable": true
+        },
+        "TexelSize": {
+          "display": "Texel Size",
+          "type": "float",
+          "tooltip": "The size of one texel in cm, used when calling ToPointData.",
+          "default": "50.0f",
+          "overridable": true
+        },
+        "bUseAdvancedTiling": {
+          "display": "Use Advanced Tiling",
+          "type": "bool",
+          "tooltip": "Whether to tile the source or to stretch it to fit target area.",
+          "default": "false",
+          "overridable": true
+        },
+        "Tiling": {
+          "display": "Tiling",
+          "type": "FVector2D",
+          "default": "FVector2D(1.0, 1.0)",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling"
+        },
+        "CenterOffset": {
+          "display": "Center Offset",
+          "type": "FVector2D",
+          "default": "FVector2D::ZeroVector",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling"
+        },
+        "Rotation": {
+          "display": "Rotation",
+          "type": "float",
+          "tooltip": "Rotation to apply when sampling texture.",
+          "default": "0.0f",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling"
+        },
+        "bUseTileBounds": {
+          "display": "Use Tile Bounds",
+          "type": "bool",
+          "default": "false",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling"
+        },
+        "TileBoundsMin": {
+          "display": "Tile Bounds Min",
+          "type": "FVector2D",
+          "default": "FVector2D(-0.5, -0.5)",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling && bUseTileBounds"
+        },
+        "TileBoundsMax": {
+          "display": "Tile Bounds Max",
+          "type": "FVector2D",
+          "default": "FVector2D(0.5, 0.5)",
+          "overridable": true,
+          "edit_condition": "bUseAdvancedTiling && bUseTileBounds"
+        },
+        "bForceEditorOnlyCPUSampling": {
+          "display": "Force Editor Only CPU Sampling",
+          "type": "bool",
+          "tooltip": "Editor only: sample a CPU-accessible duplicate of the texture, free of GPU compression and resolution clamping.",
+          "default": "false"
+        },
+        "bKeepZeroDensityPoints": {
+          "display": "Keep Zero Density Points",
+          "type": "bool",
+          "tooltip": "If enabled, output points with a density value of zero will NOT be automatically filtered out.",
+          "default": "false",
+          "overridable": true
+        },
+        "bWarnOnStreamedTexture": {
+          "display": "Warn on Streamed Texture",
+          "type": "bool",
+          "tooltip": "Warn when the texture streams: GPU nodes then read whichever mips are resident when they run.",
+          "default": "true",
+          "advanced": true
+        },
+        "bWarnOnUnheldTexture": {
+          "display": "Warn on Unheld Texture",
+          "type": "bool",
+          "tooltip": "Warn when the texture cannot be kept loaded, as when some custom builders run the graph.",
+          "default": "true",
+          "advanced": true,
+          "semantics": "Where it warns, the texture lives only while something else references it, as with the vanilla node."
+        },
+        "bSynchronousLoad": {
+          "display": "Synchronous Load",
+          "type": "bool",
+          "tooltip": "By default, texture loading is asynchronous, can force it synchronous if needed.",
+          "default": "false"
+        }
+      },
+      "hints": [
+        {
+          "style": "info",
+          "text": "Needs Unreal Engine 5.8 or later: the 5.7 build of the plugin does not include this node.",
+          "anchor": "whats_it_for"
+        },
+        {
+          "style": "warning",
+          "text": "Keeping a texture loaded does not keep its resolution. A streaming texture loads the mips that whatever draws it needs, and nothing draws a texture that only a graph samples, so its larger mips may never be loaded, or may be dropped once the streaming pool needs room, and GPU nodes read it blurred. Tick `Never Stream` on the texture asset: every mip then stays in memory for as long as a cell keeps the texture loaded. The node warns while the texture streams.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/get-texture-data",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/GetTextureData/KweaveGetTextureDataSettings.h",
+        "hash": "f485b91bff6ee3155b6c724582d16037c0d1423d"
+      }
+    },
     "UKweaveGPUSettings": {
       "id": "UKweaveGPUSettings",
       "name": "HLSL",
@@ -677,17 +1036,24 @@
         "bOverrideTextureTransform": {
           "display": "Override Texture Transform",
           "type": "bool",
+          "tooltip": "Gives the generated texture the Texture Transform below, in place of the execution bounds. A wired pin takes a Boolean or integer attribute.",
           "default": "false",
+          "overridable": true,
           "edit_condition": "KernelType == EKweaveGPUKernelType::TextureGenerator || KernelType == EKweaveGPUKernelType::TextureArrayGenerator",
           "edit_condition_hides": true,
-          "semantics": "Off, the generated texture is laid over the bounds the graph executes in. On, it takes `Texture Transform` as written."
+          "semantics": "Off, the generated texture is laid over the bounds the graph executes in, and a `Texture Transform` override has no effect. On, the texture takes `Texture Transform`. An override wired from a GPU node costs a readback.",
+          "trap": "An override that turns this on while the checkbox is off applies the `Texture Transform` field, which the Details panel hides in that state, unless that setting is overridden too. An override wired to a node that outputs no data is ignored, with a warning."
         },
         "TextureTransform": {
           "display": "Texture Transform",
           "type": "FTransform",
+          "tooltip": "Transform of the generated texture, applied while Override Texture Transform is on. A wired pin takes a Transform attribute.",
           "default": "FTransform::Identity",
+          "overridable": true,
           "edit_condition": "(KernelType == EKweaveGPUKernelType::TextureGenerator || KernelType == EKweaveGPUKernelType::TextureArrayGenerator) && bOverrideTextureTransform",
-          "edit_condition_hides": true
+          "edit_condition_hides": true,
+          "semantics": "The override reads the first entry of the last attribute created on the attribute set it is given. An override wired from a GPU node costs a readback.",
+          "trap": "The attribute has to be a Transform: nothing else is converted, and the node reports an error. An override wired to a node that outputs no data is ignored, with a warning."
         },
         "DispatchThreadCount": {
           "display": "Dispatch Thread Count",
@@ -721,19 +1087,20 @@
           "edit_condition_hides": true,
           "semantics": "The input pins whose element totals **From Product Of Input Pins** multiplies together. It shares its panel label with the node's pin list and sits in the Thread Count group."
         },
-        "bEnableMeshDFGridCulling": {
-          "display": "Enable Mesh DFGrid Culling",
-          "type": "bool",
-          "tooltip": "Build a spatial grid on CPU to accelerate per-mesh distance field queries. Faster for scenes with many mesh actors (50+), but adds CPU build cost.",
-          "default": "false",
-          "semantics": "Off, every query tests every distance-field mesh in the scene. On, a query tests only the meshes near it, among those whose bounds reach the executing component's bounds grown by `Mesh DFBounds Expansion`: a mesh outside the padded bounds is never seen."
-        },
         "MeshDFBoundsExpansion": {
-          "display": "Mesh DFBounds Expansion",
+          "display": "Mesh DF Bounds Expansion",
           "type": "float",
-          "tooltip": "Padding added to execution bounds when building the mesh DF spatial grid (cm).",
+          "tooltip": "Mesh distance field functions only see meshes within the execution bounds grown by this much (cm).",
           "default": "1000.0f",
-          "edit_condition": "bEnableMeshDFGridCulling"
+          "semantics": "A mesh whose bounds stay outside the executing component's bounds grown by this padding is left out of every per-mesh distance field query, even when it holds the surface nearest to a query position, and a ray that leaves the padded bounds misses whatever stands beyond them."
+        },
+        "bMeshDFFullResolution": {
+          "display": "Mesh DF Full Resolution",
+          "type": "bool",
+          "tooltip": "Wait for all mesh distance fields at full resolution before this node runs. For offline generation.",
+          "default": "false",
+          "semantics": "Off, per-mesh distance field functions read each mesh at the resolution the engine has loaded: finer near the views it renders, the coarsest elsewhere. On, the node holds until every mesh distance field in the scene is loaded at its finest resolution, then runs. The wait covers the whole scene, whatever `Mesh DF Bounds Expansion` is set to, and the engine keeps that resolution loaded for every view while the node runs. The wait is bounded: when the finest resolutions do not all fit in the engine's distance field atlas, or have not loaded in time, the node runs on what is loaded and reports a warning.",
+          "trap": "In a Shipping build the option has no effect: the node reads what the game's own views have loaded."
         },
         "bEnableFoliageGridCulling": {
           "display": "Enable Foliage Grid Culling",
@@ -840,7 +1207,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/hlsl",
       "source": {
         "file": "KweaveGPU/Private/Elements/KweaveGPUSettings.h",
-        "hash": "b11e001e8298e36da4894700c16c7ff791c9491c"
+        "hash": "fef541c3881d8aa26b6ddb94f33dcc0eada3d520"
       }
     },
     "UKweaveMeshListSettings": {
@@ -990,10 +1357,42 @@
             {
               "term": "int FindTriangleByArea(int DataIndex, float U)",
               "note": "The triangle U lands on, with U from 0 to 1 running across the mesh's whole area, so a uniform U picks triangles in proportion to their area. -1 without Triangle Areas."
+            },
+            {
+              "term": "int GetNumSections(int DataIndex)",
+              "note": "Material sections of LOD 0, in the mesh's own order. 0 for an empty slot."
+            },
+            {
+              "term": "void GetSection(int DataIndex, int SectionIndex, out int OutFirstTriangle, out int OutNumTriangles, out int OutMaterialIndex)",
+              "note": "The section's contiguous run of triangles, and the index of the material slot it is drawn with. The run is empty without Triangles. 0, 0 and -1 for a section that does not exist."
+            },
+            {
+              "term": "int GetSectionBlendMode(int DataIndex, int SectionIndex)",
+              "note": "Blend mode of the section's material on the mesh asset, as the engine numbers it: 0 Opaque, 1 Masked, 2 Translucent, 3 Additive, 4 Modulate, 5 AlphaComposite, 6 AlphaHoldout, 7 Translucent Colored Transmittance (Substrate). A material a component overrides is not seen. 0 for a slot with no material."
+            },
+            {
+              "term": "int GetSectionSlotId(int DataIndex, int SectionIndex)",
+              "note": "ID of the name of the section's material slot: one name gives one ID on every mesh, whatever its case. 0 for an unnamed slot."
+            },
+            {
+              "term": "int GetSectionMaterialId(int DataIndex, int SectionIndex)",
+              "note": "ID of the path of the section's material on the mesh asset, by the same hash as `GetMeshId`, so **Asset Path ID** computes it on the CPU from a column of material paths. 0 for a slot with no material."
+            },
+            {
+              "term": "int FindSectionByTriangle(int DataIndex, int TriangleIndex)",
+              "note": "The section whose run holds that triangle, or -1 when none does."
+            },
+            {
+              "term": "float GetSectionArea(int DataIndex, int SectionIndex)",
+              "note": "Surface area of the section in square centimeters. 0 without Triangle Areas."
+            },
+            {
+              "term": "int FindTriangleByAreaInSection(int DataIndex, int SectionIndex, float U)",
+              "note": "`FindTriangleByArea` within one section: U from 0 to 1 runs across the section's area. -1 without Triangle Areas, or for a section with no triangles."
             }
           ],
           "anchor": "pins",
-          "grounded_in": "Shaders/Private/KweaveMeshList.ush, registered in UKweaveMeshListDataInterface::GetSupportedInputs (Compute/MeshList/MeshListDataInterface.cpp). Read 2026-10-03."
+          "grounded_in": "Shaders/Private/KweaveMeshList.ush, registered in UKweaveMeshListDataInterface::GetSupportedInputs (Compute/MeshList/MeshListDataInterface.cpp). Read 2026-10-03; section functions read 2026-11-01, with their capture in UKweaveMeshListDataProvider::GetRenderProxy and UploadSections (Compute/MeshList/MeshListGather.cpp)."
         },
         {
           "title": "Console",
@@ -1038,15 +1437,15 @@
       "plugin": "KweaveBridge",
       "module": "KweaveGPU",
       "classification": "node",
-      "purpose": "Samples points on every static mesh of a mesh list, on the GPU, and outputs one point data per mesh. The sampled points are in mesh local space and each carries its mesh ID, so placing them is a second step: **Copy Points** copies a mesh's points onto every target point that holds the same ID. `Mode` decides where the points go: on the vertices, at the triangle centroids, a fixed number on every triangle, or spread evenly over the surface by area. The mesh list leaves again on a second output, so GPU nodes downstream read the same meshes without a **Mesh List** of their own.",
+      "purpose": "Samples points on every mesh of a mesh list, on the GPU, and outputs one point data per mesh. The sampled points are in mesh local space and each carries its mesh ID, so placing them is a second step: **Copy Points** copies a mesh's points onto every target point that holds the same ID. `Mode` decides where the points go: on the vertices, at the triangle centroids, a fixed number on every triangle, or spread evenly over the surface by area. A filter on the mesh's material sections can leave out the triangles drawn with some materials, and a region can confine the points to a box placed relative to the mesh's bounds. The mesh list leaves again on a second output, so GPU nodes downstream read the same meshes without a **Mesh List** of their own.",
       "situation": "The same meshes are placed many times across a level, and every placement needs points on its surface.",
       "mechanism": {
-        "text": "Each slot of the mesh list gets one point data on **Out**, in the same order, and an empty slot gets an empty one: the point data at a given index always belongs to the mesh at that `DataIndex`. Every point sits on its mesh's LOD 0 surface in mesh local space, Z along the surface normal and X along the tangent, at scale 1, with the vertex color found there. Random draws are keyed on the node's seed, the mesh ID and the point's index, so a mesh draws the same points wherever it is listed."
+        "text": "Each slot of the mesh list gets one point data on **Out**, in the same order, and an empty slot gets an empty one: the point data at a given index always belongs to the mesh at that `DataIndex`. Every point sits on its mesh's LOD 0 surface in mesh local space, Z along the surface normal and X along the tangent, at scale 1, with the vertex color found there. Random draws are keyed on the node's seed and the mesh ID, so a mesh draws the same points wherever it is listed. Points dropped by `Blue Noise`, by the region in every mode but `Density`, or by the section filter in `Per Vertex` are removed points: each stays in its data until the first readback."
       },
       "off_label": [
         {
-          "claim": "In `Per Vertex` and `Per Triangle`, a point's index within its data is the index of its vertex or triangle in the mesh. A GPU node wired to both **Out** and **Meshes** can use it to read anything else about that vertex or triangle from the mesh list.",
-          "grounded_in": "KweaveSampler_Pick (KweaveMeshSamplerCommon.ush) sets the vertex or triangle to the local candidate index in those two modes; KweaveMeshSamplerCS writes candidate (DataIndex, Local) to output element (DataIndex, Local), and UKweaveMeshSamplerKernel::ComputeOutputBindingDataDesc sizes output data i to the candidates of slot i"
+          "claim": "While a mesh stays under `Max Points Per Mesh`, a point's index within its data is the index of its vertex in `Per Vertex`, and of its triangle in `Per Triangle` without a section filter. A GPU node wired to both **Out** and **Meshes** can use it to read anything else about that vertex or triangle from the mesh list. In the triangle modes the `Triangle Id` attribute names the triangle whatever the cap or the filter.",
+          "grounded_in": "KweaveSampler_Pick and KweaveSampler_SpreadElement (KweaveMeshSamplerCommon.ush): the element is the local candidate index unless the slot is capped (KweaveSampler_Spread returns Local only when Total <= Count) or, in Per Triangle, a section filter remaps it (KweaveSampler_ResolveTriangle through KweaveSampler_KeptToTriangle); Per Vertex allocates every vertex (ComputeSlotLayout, Total = NumVertices). KweaveMeshSamplerCS writes candidate (DataIndex, Local) to output element (DataIndex, Local) and stores Candidate.Triangle as the Triangle Id. Read 2026-11-01."
         }
       ],
       "pins": {
@@ -1104,8 +1503,7 @@
           "default": "false",
           "edit_condition": "Mode == EKweaveMeshSamplingMode::Density",
           "edit_condition_hides": true,
-          "semantics": "`Density` sets how many candidates compete, and `Min Distance` how many can survive. The selection does not go on to fill the room that is left: a spot where one more point would still fit can stay empty.",
-          "trap": "Rejected candidates are only marked removed and leave at the first readback. Until then a GPU node downstream receives all of them: **Copy Points** carries the removal over to its copies, and a kernel that reads the points itself has to test `IsPointRemoved`."
+          "semantics": "`Density` sets how many candidates compete, and `Min Distance` how many can survive. The selection does not go on to fill the room that is left: a spot where one more point would still fit can stay empty."
         },
         "MinDistance": {
           "display": "Min Distance",
@@ -1120,11 +1518,10 @@
         "MaxPointsPerMesh": {
           "display": "Max Points Per Mesh",
           "type": "int32",
-          "tooltip": "Hard cap on the points (candidates, for density) generated per mesh; the output buffer is sized from it.",
+          "tooltip": "Hard cap on the points (candidates, for density) per mesh, spread evenly over the mesh; sizes the output buffer.",
           "default": "5000",
           "overridable": true,
-          "semantics": "In `Density` a mesh over the cap loses candidates evenly over its surface and comes out thinner.",
-          "trap": "In the other modes the points are dealt in vertex or triangle order until the cap is reached. A mesh over the cap is then covered only where its first vertices or triangles are, and nothing warns about it."
+          "semantics": "In `Density` a mesh over the cap loses candidates evenly over its surface and comes out thinner. In the other modes the cap keeps vertices, triangles or samples at even steps through their whole order, thinning the whole mesh."
         },
         "PointExtents": {
           "display": "Point Extents",
@@ -1174,8 +1571,92 @@
           "tooltip": "Vector attribute receiving the point's position inside the mesh bounds, 0 to 1 per axis.",
           "default": "TEXT(\"NormalizedPosition\")",
           "edit_condition": "bOutputNormalizedPosition",
-          "semantics": "Measured against the mesh's own bounds, along its local axes. An axis along which the mesh is flat reads 0.5.",
+          "semantics": "Measured along the mesh's local axes, across the mesh's own bounds or, with `Normalized Position Space` set to `Region`, across the region cut back to those bounds. An axis along which that box is flat reads 0.5.",
           "trap": "**Copy Points** can write a normalized position of its own under the same default name, and its value replaces this one on the copies. Rename one of the two to keep both."
+        },
+        "NormalizedPositionSpace": {
+          "display": "Normalized Position Space",
+          "type": "EKweaveMeshSamplerNormalizeSpace",
+          "tooltip": "What Normalized Position spans: the mesh bounds, or the region clipped to them.",
+          "default": "EKweaveMeshSamplerNormalizeSpace::MeshBounds",
+          "enum": "EKweaveMeshSamplerNormalizeSpace",
+          "edit_condition": "bOutputNormalizedPosition && bUseRegion",
+          "edit_condition_hides": true
+        },
+        "bUseRegion": {
+          "display": "Use Region",
+          "type": "bool",
+          "tooltip": "Sample inside a box in mesh local space only. Density spreads its points over the area inside; other modes drop the rest.",
+          "default": "false",
+          "semantics": "The box is measured on the mesh's own bounds, without the bounds extensions set on the asset. Top half: `Region Min Anchor` Z 0.5. A lower corner past the upper one on any axis leaves no points. In `Density` the count comes from the area inside the box, so a binding `Max Points Per Mesh` lands on the narrower surface. In the other modes a point on a face of the box counts as inside.",
+          "trap": "In every mode but `Density` the box applies after the cap: a mesh over `Max Points Per Mesh` spreads its points over the whole mesh first, and keeps the share that falls inside. `Density` is the mode that fills the box up to the cap."
+        },
+        "RegionMinAnchor": {
+          "display": "Region Min Anchor",
+          "type": "FVector",
+          "tooltip": "Lower box corner per axis as a fraction of the mesh bounds (0 = bounds min, 1 = bounds max), before the offset.",
+          "default": "FVector::ZeroVector",
+          "overridable": true,
+          "edit_condition": "bUseRegion"
+        },
+        "RegionMinOffset": {
+          "display": "Region Min Offset",
+          "type": "FVector",
+          "tooltip": "Added to the lower box corner, in cm.",
+          "default": "FVector::ZeroVector",
+          "overridable": true,
+          "edit_condition": "bUseRegion"
+        },
+        "RegionMaxAnchor": {
+          "display": "Region Max Anchor",
+          "type": "FVector",
+          "tooltip": "Upper box corner per axis as a fraction of the mesh bounds (0 = bounds min, 1 = bounds max), before the offset.",
+          "default": "FVector::OneVector",
+          "overridable": true,
+          "edit_condition": "bUseRegion"
+        },
+        "RegionMaxOffset": {
+          "display": "Region Max Offset",
+          "type": "FVector",
+          "tooltip": "Added to the upper box corner, in cm. First meter above the bounds bottom: Max Anchor Z 0, Max Offset Z 100.",
+          "default": "FVector::ZeroVector",
+          "overridable": true,
+          "edit_condition": "bUseRegion"
+        },
+        "bFilterSections": {
+          "display": "Filter Sections",
+          "type": "bool",
+          "tooltip": "Skip the triangles of some material sections. Reads the mesh asset's materials, never component overrides.",
+          "default": "false",
+          "semantics": "With the settings below at their defaults, a tree with opaque bark and Masked leaf cards samples its bark alone. `Per Triangle` and `Points Per Triangle` count and sample the kept triangles only, and `Density` takes its count from their area. `Per Vertex` keeps a vertex when a kept triangle uses it.",
+          "trap": "`Per Vertex` filters after the cap: a mesh over `Max Points Per Mesh` spreads its points over every vertex first, and keeps only the ones a kept triangle uses."
+        },
+        "bSkipMaskedSections": {
+          "display": "Skip Masked Sections",
+          "type": "bool",
+          "tooltip": "Skip sections whose material is Masked (alpha-cut cards: leaves, grass, fences).",
+          "default": "true",
+          "edit_condition": "bFilterSections"
+        },
+        "bSkipTranslucentSections": {
+          "display": "Skip Translucent Sections",
+          "type": "bool",
+          "tooltip": "Skip sections whose material blends: every blend mode but Opaque and Masked.",
+          "default": "true",
+          "edit_condition": "bFilterSections"
+        },
+        "ExcludedMaterialSlots": {
+          "display": "Excluded Material Slots",
+          "type": "TArray<FName>",
+          "tooltip": "Skip the sections of these material slots (case-insensitive). Prepared dynamic meshes have no slot names.",
+          "edit_condition": "bFilterSections"
+        },
+        "ExcludedMaterials": {
+          "display": "Excluded Materials",
+          "type": "TArray<TSoftObjectPtr<UMaterialInterface>>",
+          "tooltip": "Skip the sections using these materials, matched by path: nothing is loaded.",
+          "edit_condition": "bFilterSections",
+          "semantics": "A material instance matches its own path alone: listing its parent material keeps the sections drawn with the instance."
         },
         "Streams": {
           "display": "Streams",
@@ -1200,6 +1681,11 @@
         {
           "style": "warning",
           "text": "LOD 0 of a Nanite mesh is its fallback mesh, never the Nanite geometry: the vertex count, the triangle count and the surface area the modes work from are the fallback's.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "warning",
+          "text": "Until the first readback a GPU node downstream receives removed points too: **Copy Points** carries the removal over to its copies, and a kernel that reads the points itself has to test `IsPointRemoved`.",
           "anchor": "mechanism"
         },
         {
@@ -1261,7 +1747,481 @@
       "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler",
       "source": {
         "file": "KweaveGPU/Private/Elements/MeshSampler/KweaveMeshSamplerSettings.h",
-        "hash": "cb72e179336ac34bd8319641d17ec0366947e9c7"
+        "hash": "13ea6826dc3390187f5af7db8487c883eb80f60a"
+      }
+    },
+    "UKweavePrepareDynamicMeshesSettings": {
+      "id": "UKweavePrepareDynamicMeshesSettings",
+      "name": "Prepare Dynamic Meshes",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "purpose": "Packs dynamic meshes so a Mesh Sampler or a Mesh List reads them on the GPU like the static meshes of a mesh list. A PCG graph running on the GPU never receives a dynamic mesh: the engine drops that data before a GPU node sees it. This node turns each dynamic mesh into a static mesh resource data that holds its geometry in place of a path. **Mesh Sampler** and **Mesh List** take it on their mesh input as one more mesh of the mesh list, alone or beside static meshes. **Ids** lists the mesh ID each mesh gets: the value **Mesh Sampler** writes on the points sampled from it, and the key **Copy Points** matches on.",
+      "situation": "A mesh built inside the PCG graph by the vanilla dynamic mesh nodes has to receive points on its surface, on the GPU.",
+      "mechanism": {
+        "text": "One execution packs every dynamic mesh on **In**, on the CPU. **Meshes** holds one data per input, in input order and with the input's tags, and **Ids** one attribute set with one row per input. Triangles are grouped by material ID, in the mesh's own order inside each one, and each group is one section. A vertex is split wherever its normal, tangent, UV or color differs between the triangles around it, as in a static mesh: in `Per Vertex` mode **Mesh Sampler** outputs one point for each, so several at one position on a hard edge or a UV seam. The mesh ID is computed from the packed geometry: the same geometry gives the same ID, and the same samples, on every execution and in every cell, and any change to the mesh gives another ID. A dynamic mesh without triangles keeps its place as an empty slot, with mesh ID 0."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The dynamic meshes, one per data. Points sampled from a mesh are in that mesh's own space: nothing is transformed.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Meshes",
+            "note": "One static mesh resource data per input, in input order. A vanilla node reads each one as a static mesh with no path."
+          },
+          {
+            "label": "Ids",
+            "note": "One attribute set: row i holds, in `AssetId`, the mesh ID of `DataIndex` i of **Meshes**."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "bSaveGeometry": {
+          "display": "Save Geometry",
+          "type": "bool",
+          "tooltip": "Keep the packed geometry when Meshes is saved to disk (a component's saved output): the file grows by its size. Off: it reloads empty.",
+          "default": "false",
+          "overridable": true,
+          "semantics": "Only matters when **Meshes** is saved to disk, which is what a PCG component does with the data that reaches its graph output. Off, a saved mesh comes back as an empty slot until the graph generates again. On, it comes back whole, and the saved level grows by the size of the packed geometry.",
+          "trap": "Play In Editor copies the level in memory, and that copy keeps the geometry whatever this setting says. The empty slots only show after a save and a reload."
+        },
+        "MeshIdAttributeName": {
+          "display": "Mesh Id Attribute Name",
+          "type": "FName",
+          "tooltip": "Int32 attribute of the Ids output receiving each mesh's ID: the one its sampled points carry (Mesh List GetMeshId).",
+          "default": "TEXT(\"AssetId\")",
+          "semantics": "**Mesh Sampler** writes the mesh ID on its points under the same default name, and **Copy Points** matches on it: rename one and the others have to follow."
+        }
+      },
+      "hints": [
+        {
+          "style": "warning",
+          "text": "On the points **Mesh Sampler** outputs, `TriangleId` counts the triangles in packed order, grouped by material ID. It is not the dynamic mesh's own triangle ID.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "warning",
+          "text": "A dynamic mesh has materials and no material slot, so `Excluded Material Slots` on **Mesh Sampler** matches nothing on these meshes. Its other section filters read the materials the dynamic mesh data carries.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "A dynamic mesh without tangents is packed with a horizontal tangent at right angles to each normal, and sampled points face along it. Compute tangents on the mesh upstream to have them follow its UVs.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-dynamic-meshes",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/DynamicMesh/KweavePrepareDynamicMeshesSettings.h",
+        "hash": "68c9ec234745a53883485e61cbdb838fcd7c85ab"
+      }
+    },
+    "UKweavePreparePolylinesSettings": {
+      "id": "UKweavePreparePolylinesSettings",
+      "name": "Prepare Polylines",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "purpose": "Writes the bounds of each polyline to an attribute set on the GPU, so a Sample Polylines node reads only the segments near a position. In a Kweave graph, a **Sample Polylines** node walks every segment of the polylines on its pin, for every element. Given the bounds of each polyline, it rules out a polyline that is out of reach without reading its points, and on the others it reads only the chunks of segments near the position. This node writes those bounds in the PCG graph, without the polylines leaving the GPU. Wire the same polylines to this node and to the kernel, wire **Out** to an **Attribute Set** input pin of the kernel, and pick that pin under `Prepared bounds` on **Sample Polylines**.",
+      "situation": "A kernel tests each of its elements against many polylines, or against long ones, and only the segments near each element matter.",
+      "mechanism": {
+        "text": "Each data on **In** is one polyline: its points, in order, are its vertices. **Out** holds one attribute set per polyline, in the same data order and with the polyline's tags, and **Sample Polylines** pairs the two by `DataIndex`. An attribute set has a single float4 attribute, `PolylineBounds`, and two rows plus one per chunk: the box of the whole polyline, then the largest point scale, the projection axis, the point count and the chunk size, then the box of each chunk, a run of consecutive segments. A box is flat, measured in the plane left once `Projection Axis` is dropped. The segment from the last point back to the first always belongs to the last chunk, so the same bounds serve a **Sample Polylines** with `Closed` on or off."
+      },
+      "off_label": [
+        {
+          "claim": "The first row of an attribute set is the box of its whole polyline: the minimum, then the maximum, of the two coordinates `Projection Axis` keeps. A kernel can read it as a float4 attribute of the bounds pin and test a position against the extent of a polyline, with no **Sample Polylines** involved.",
+          "grounded_in": "KweavePreparePolylines.usf: the thread of row 0 walks every point of its data and writes Box, (min.u, min.v, max.u, max.v) of KweavePreparePolylines_Project, through Out_SetFloat4(DataIndex, 0, ...); the attribute is declared as Float4 under the name PolylineBounds (KweavePreparePolylinesKernel.h, KweavePreparePolylinesKernel::GetBoundsAttribute in the .cpp). A polyline without a point gets a box of zeros."
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The polylines: one per data, its points in order. The pin takes one connection.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "One attribute set per polyline, in the same data order, holding its bounds in `PolylineBounds`. The points are not output, and nothing is written on them."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "ProjectionAxis": {
+          "display": "Projection Axis",
+          "type": "EKweavePolylineProjectionAxis",
+          "tooltip": "Axis the polylines are seen along. Use the same value as Seen Along on the Sample Polylines that reads the bounds.",
+          "default": "EKweavePolylineProjectionAxis::Z",
+          "enum": "EKweavePolylineProjectionAxis",
+          "semantics": "`Seen along` on **Sample Polylines** names the plane that is kept: `XY (drop Z)` is Z here, `XZ (drop Y)` is Y and `YZ (drop X)` is X. When the two differ, **Sample Polylines** ignores the bounds and reads every point. Nothing reports it: the result is the same, and the kernel is as slow as it is with no bounds."
+        },
+        "ChunkSize": {
+          "display": "Chunk Size",
+          "type": "int32",
+          "tooltip": "Segments per chunk of a polyline. 0 picks it per polyline: the square root of its point count, from 4 to 64.",
+          "default": "0",
+          "semantics": "The size is stored with the bounds and **Sample Polylines** takes it from there, per polyline, so no value has to match on its side. A small chunk means more boxes to test per polyline and fewer segments to read in each chunk near the position; a large one means the reverse. The automatic size keeps both short: a polyline of 100 points gets chunks of 10 segments."
+        }
+      },
+      "hints": [
+        {
+          "style": "success",
+          "text": "**Sample Polylines** checks each attribute set against its polyline before it uses it. When the point count, the projection axis or the row count does not match, or a polyline has no attribute set at its `DataIndex`, that polyline is read in full: the kernel is slower and its result is the same.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "warning",
+          "text": "The check **Sample Polylines** runs compares counts, never positions. A node that moves, rescales or reorders points between the polylines this node receives and the ones the kernel receives leaves boxes that no longer hold their segments, and **Sample Polylines** returns wrong results with no error. Feed both from the same wire.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "Without GPU execution the node logs a warning and outputs nothing. **Sample Polylines** then finds no bounds on its pin and reads every point.",
+          "anchor": "pins"
+        },
+        {
+          "style": "info",
+          "text": "A removed point is a vertex like any other, here and in **Sample Polylines**. A readback on one of the two branches drops the removed points of that branch alone: the point counts then differ, and the bounds are ignored.",
+          "anchor": "pins"
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        },
+        {
+          "path": "kweave-editor/codegen-nodes/spatial-queries.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-editor/codegen-nodes/spatial-queries"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-polylines",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/PreparePolylines/KweavePreparePolylinesSettings.h",
+        "hash": "aa628fad5bf8d229d215852cc9ca2b03f58b215c"
+      }
+    },
+    "UKweaveSaveTextureToAssetSettings": {
+      "id": "UKweaveSaveTextureToAssetSettings",
+      "name": "Save Texture to Asset",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "covers": [
+        "FKweaveTextureAssetSettings"
+      ],
+      "purpose": "The vanilla Save Texture to Asset node, with the saved texture's settings and its stored format exposed. It saves the input texture the way the vanilla node does, then writes the texture settings you pick onto the asset: compression, sRGB, texture group, mip generation, tiling, streaming and size. Each setting is written only when it is ticked or its override pin delivers a value. The others keep what the asset already has, except compression and, for float formats, sRGB, which follow the stored format as on the vanilla node. Saving again over a texture therefore keeps the changes made to it in the texture editor.",
+      "situation": "A texture a graph produces has to land in the content browser already set up for its use, without a fix-up pass after every save.",
+      "mechanism": {
+        "text": "One texture in, one texture asset written, created when it does not exist, and one attribute set out holding its path in `AssetPath`. With `Source Format` on Auto the stored format and the compression follow the input texture, as on the vanilla node. The texture settings are applied after that, so a ticked compression replaces the automatic one. The engine then validates the result the way the texture editor does: it turns sRGB off for HDR, normal map, mask and alpha compression, and rounds `Maximum Texture Size` up to a power of two."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The texture to save. Only the first data is used.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "OutAssetPath",
+            "note": "An attribute set with one entry: the saved texture's path in `AssetPath`."
+          }
+        ]
+      },
+      "settings": {
+        "ExporterParams": {
+          "display": "Exporter Params",
+          "type": "FPCGAssetExporterParameters",
+          "overridable": true,
+          "inlined_in_panel": true
+        },
+        "SourceFormat": {
+          "display": "Source Format",
+          "type": "EKweaveTextureSourceFormat",
+          "tooltip": "Format stored in the texture source. Anything but Auto reads the input back as 32-bit float and converts it.",
+          "default": "EKweaveTextureSourceFormat::Auto",
+          "enum": "EKweaveTextureSourceFormat",
+          "overridable": true,
+          "semantics": "A forced format picks the compression the same way Auto does for the input's format: float formats get a float compression and turn sRGB off, G8 and G16 compress as grayscale."
+        },
+        "SourceChannel": {
+          "display": "Source Channel",
+          "type": "EKweaveTextureChannel",
+          "tooltip": "Input channel stored by a single-channel source format.",
+          "default": "EKweaveTextureChannel::Red",
+          "enum": "EKweaveTextureChannel",
+          "overridable": true,
+          "edit_condition": "SourceFormat == EKweaveTextureSourceFormat::G8 || SourceFormat == EKweaveTextureSourceFormat::G16 || SourceFormat == EKweaveTextureSourceFormat::R16F || SourceFormat == EKweaveTextureSourceFormat::R32F",
+          "edit_condition_hides": true
+        },
+        "bBroadcastEditChange": {
+          "display": "Broadcast Edit Change",
+          "type": "bool",
+          "tooltip": "Wrap the write in Pre/PostEditChange, which also refreshes materials using the texture. Leave off when a graph reads the saved texture: PostEditChange makes PCG tracking re-run that graph, which saves again, endlessly.",
+          "default": "false",
+          "advanced": true
+        },
+        "bErrorOnEmptyPath": {
+          "display": "Error on Empty Path",
+          "type": "bool",
+          "tooltip": "Turn off to skip the save with a log line, not an error, when Asset Path and Asset Name are both empty. A malformed path is an error either way.",
+          "default": "true",
+          "advanced": true,
+          "semantics": "A skipped save outputs nothing on `OutAssetPath`. An override that delivers an empty path and an empty name is skipped the same way. With `Open Save Dialog` on, the dialog gives the path and the node saves as usual."
+        },
+        "TextureSettings": {
+          "display": "Texture Settings",
+          "type": "FKweaveTextureAssetSettings",
+          "tooltip": "Written to the asset: each setting applies when ticked or when its override pin delivers a value.",
+          "overridable": true,
+          "see": "FKweaveTextureAssetSettings",
+          "inlined_in_panel": true,
+          "semantics": "An enum setting overridden from an attribute takes the enum's integer value, not its name."
+        }
+      },
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/save-texture-to-asset",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/SaveTexture/KweaveSaveTextureToAssetSettings.h",
+        "hash": "7e2ec44bb1df3aecda53d5177743676e3ad9467b"
+      }
+    },
+    "UKweaveSelfPruningSettings": {
+      "id": "UKweaveSelfPruningSettings",
+      "name": "Self Pruning",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "purpose": "Removes on the GPU every point whose box overlaps a point kept before it in the same data, largest first by default. Scattered points overlap, and spawning a mesh on each one leaves rocks inside rocks. This node keeps a set of points whose boxes do not touch: it takes the points one at a time in priority order and keeps a point only when no point kept before it overlaps it. The result is the one that one-at-a-time walk gives, computed on the GPU, so the points can stay there for a spawner or another GPU node.",
+      "situation": "A sampler has produced dense points of mixed sizes, and the meshes spawned on them must not intersect.",
+      "mechanism": {
+        "text": "Each data on **In** is pruned on its own: points of different data never prune each other. A point's box is its bounds times its scale, rotated by its rotation, then grown by `Expansion` on each side; two boxes overlap when their oriented boxes intersect, not merely their world-aligned bounds. Points are ordered by size band first, then by a seeded tie-break inside a band, then by their index. **Out** carries the same data with the same layout, the pruned points removed."
+      },
+      "off_label": [
+        {
+          "claim": "With `Use Size Attribute` on, any float attribute decides which points win, so a priority score computed upstream turns the node into a priority-ordered spacing pass.",
+          "grounded_in": "KweaveSelfPruningPrepare.usf: under KWEAVE_SELF_PRUNING_SIZE_ATTRIBUTE the size is In_GetFloat of the attribute, and it alone feeds KweaveSelfPruning_SizeKey; the boxes still come from the bounds"
+        },
+        {
+          "claim": "A positive `Expansion` prunes points closer than twice that distance even when their bounds are tiny, which makes the node a minimum-spacing filter.",
+          "grounded_in": "KweaveSelfPruningPrepare.usf: HalfExtents = max(Half + Expansion, 0) on every axis before the overlap test"
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The points to prune; each data on the wire is pruned separately. Points already removed upstream stay removed and prune nothing.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "The same data in the same order, every pruned point removed. A GPU node downstream skips the removed points; a CPU node receives the data without them."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "Order": {
+          "display": "Order",
+          "type": "EKweaveSelfPruningOrder",
+          "tooltip": "Which points are kept first.",
+          "default": "EKweaveSelfPruningOrder::LargeToSmall",
+          "enum": "EKweaveSelfPruningOrder",
+          "semantics": "Random ignores sizes, so the tie-break alone decides; with `Random Tie Break` off as well, the points are taken in input order."
+        },
+        "SimilarityFactor": {
+          "display": "Similarity Factor",
+          "type": "float",
+          "tooltip": "Width of a size band: sizes in one band, (1 + factor) apart at most, are ordered by the tie-break. 0 orders strictly by size.",
+          "default": "0.25f",
+          "overridable": true,
+          "semantics": "Sizes are grouped into fixed bands, each (1 + factor) times wider than the one below, and points inside one band are ordered by the tie-break instead of by size. At 0 the order follows size exactly, and only equal sizes reach the tie-break.",
+          "trap": "Bands have fixed edges: two sizes close to each other on either side of an edge land in different bands, so the larger one still wins outright."
+        },
+        "bRandomTieBreak": {
+          "display": "Random Tie Break",
+          "type": "bool",
+          "tooltip": "Orders the points of one band by a hash of their seed and the node seed; off, by their index.",
+          "default": "true",
+          "overridable": true,
+          "semantics": "The hash combines each point's seed with the node's seed, so changing the node's seed reshuffles which points of a band survive."
+        },
+        "bUseSizeAttribute": {
+          "display": "Use Size Attribute",
+          "type": "bool",
+          "tooltip": "Read each point's size from a float attribute instead of the length of its scaled bounds' half extents.",
+          "default": "false"
+        },
+        "SizeAttribute": {
+          "display": "Size Attribute",
+          "type": "FName",
+          "tooltip": "Float attribute holding the size, on every input data.",
+          "default": "TEXT(\"Size\")",
+          "edit_condition": "bUseSizeAttribute",
+          "edit_condition_hides": true,
+          "semantics": "Read as float. Every input data holding points must carry it, or the node raises an error and does not run."
+        },
+        "Expansion": {
+          "display": "Expansion",
+          "type": "float",
+          "tooltip": "Grows every box by this distance (cm) on each side before overlaps are tested; a negative value shrinks it, down to a point.",
+          "default": "0.0f",
+          "overridable": true,
+          "semantics": "In centimeters, added to each half extent of every box before the overlap test. A negative value shrinks the boxes, down to a point, so neighbours may overlap by that much and both survive.",
+          "trap": "Sizes for the order are measured before Expansion, so it changes which points touch but never which point wins."
+        },
+        "DependencySlots": {
+          "display": "Dependency Slots",
+          "type": "int32",
+          "tooltip": "Overlapping higher-priority points stored per point, 4 bytes each; one with more re-checks the tree every round (slow when dense).",
+          "default": "32",
+          "advanced": true,
+          "semantics": "The value trades GPU memory for speed and never changes which points survive. Every point reserves 4 bytes times the value, used or not: 128 bytes a point at the default. Raising it part way gains little, because the time comes down once almost no point overlaps more than the value. The editor warning gives the value at which none does, and the memory it takes; when a point overlaps more than 1024, the highest value, the warning says so instead.",
+          "trap": "Every buffer the node allocates has to fit the GPU's per-buffer limit, 128 MiB on D3D11; past it the node raises an error and does not run. The buffers hold every point on **In** together, so at the default the D3D11 limit is reached at about a million points: lower the value, or run the node on fewer points at a time, because splitting them into more data on the same pin changes nothing."
+        },
+        "bWarnOnSlotOverflow": {
+          "display": "Warn on Slot Overflow",
+          "type": "bool",
+          "tooltip": "Editor: warn when points overlap more higher-priority points than Dependency Slots holds. Off where that is an accepted edge case.",
+          "default": "true",
+          "advanced": true,
+          "semantics": "It hides the warning and changes nothing else: points that overlap more than `Dependency Slots` take the same time with it off."
+        }
+      },
+      "hints": [
+        {
+          "style": "warning",
+          "text": "Points with tiny bounds, such as the 1 cm boxes some generators write, barely overlap, so almost nothing is pruned. Set real bounds upstream or raise `Expansion`.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "warning",
+          "text": "Dense overlap is the slow case. Each point keeps a list of the higher-priority points it overlaps, up to `Dependency Slots` long, and a point that overlaps more has to search for them again and again until it is kept or pruned: enough of those can multiply the node's GPU time. The node warns in the editor when it happens.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "The node runs on the GPU only. Without GPU execution it passes the points through unpruned and warns.",
+          "anchor": "pins"
+        }
+      ],
+      "addenda": [
+        {
+          "title": "Timings",
+          "text": "| Point Count | GPU time (3090Ti) | Stock CPU time |\n| ----------- | ----------------- | -------------- |\n| 1k          | \\~0.4 ms          | \\~12 ms        |\n| 10k         | \\~0.8 ms          | \\~18 ms        |\n| 100k        | \\~2 ms            | \\~160 ms       |\n| 1M          | \\~6 ms            | \\~1500 ms      |\n\n{% hint style=\"warning\" %}\nCost scale with the amount of local overlaps and has some flat init cost so the above is not really useful beyond comparing general speed difference\n{% endhint %}",
+          "anchor": "mechanism",
+          "grounded_in": "The author's own measurements, written on the live page by a GitBook web edit (KweaveGitbook f22e822, 2026-11-02) and moved into the card verbatim at the author's request the same day."
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/self-pruning",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/SelfPruning/KweaveSelfPruningSettings.h",
+        "hash": "78788b5aebaca5f14e3375c2591b37ee7d54ca5f"
+      }
+    },
+    "UKweaveSortByCellSettings": {
+      "id": "UKweaveSortByCellSettings",
+      "name": "Sort Points By Cell",
+      "plugin": "KweaveBridge",
+      "module": "KweaveGPU",
+      "classification": "node",
+      "purpose": "Sorts each point data by grid cell on the GPU and writes every point's cell key, the order a Sample Radius node needs to read only the cells in its reach. In a Kweave graph, a **Sample Radius** node reads every point of its pin for every element. Given points sorted by cell key, it reads only the grid cells its radius reaches, and this node produces that order in the PCG graph: it computes each point's key, sorts each data by it and writes the key to an attribute, without the points leaving the GPU. It stands in for a **Cell Key** node in the graph that makes the points, followed by a sort in the PCG graph. On **Sample Radius**, pick the attribute under `Sorted by cell` and give it the same cell size.",
+      "situation": "A kernel measures density or averages an attribute around each element of a large point data, and only the points near each query matter.",
+      "mechanism": {
+        "text": "Each data on **In** is sorted on its own: it keeps its place on the pin, its points and its point count, and its points come out in ascending order of cell key. A point's grid cell is its position divided by `Cell Size`, rounded down on each axis, and the key is one int32 computed from the three cell coordinates: the value the web app's **Cell Key** node gives for the same position and cell size. Points that share a key keep the order they arrived in. **Out** carries every property and attribute of the input, plus the key as an int attribute. A point removed upstream is keyed and placed like any other, and stays removed."
+      },
+      "off_label": [
+        {
+          "claim": "Points of one grid cell share a key and sit next to each other in their data, so a kernel downstream can treat each run of equal keys as one cell and count, average or pick per cell without a search. Two cells far apart can share a key, and their points then form one run.",
+          "grounded_in": "KweaveSortByCellOutput.usf writes the key on every output point through Out_SetInt; KweaveSortByCell::AddPipeline (SortByCellPipeline.cpp) sorts on all 32 key bits, then stably by data, so each data ascends by key; the key is c.x + c.y * CellKeyY + c.z * CellKeyZ wrapping on 32 bits (SortByCellPipeline.h, KweaveSortByCellKeys.usf), which maps several cells to one value"
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The points to sort. Each data on the wire is sorted separately.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "The same data in the same order, each with its points ascending by cell key and carrying it."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "CellSize": {
+          "display": "Cell Size",
+          "type": "float",
+          "tooltip": "Edge of a grid cell (cm). Use the same value on the Sample Radius that walks the cells. 0 or less keys every point 0.",
+          "default": "1000.0f",
+          "overridable": true,
+          "semantics": "A cell size far below the radius **Sample Radius** queries with puts more grid cells in reach than it walks, and it falls back to reading every point. An override wired to the setting's pin is read on the GPU and costs no readback.",
+          "trap": "Nothing compares this value with the one on **Sample Radius**. When the two differ, it looks for the points of each grid cell in the wrong place in the data and returns wrong results with no error."
+        },
+        "KeyAttributeName": {
+          "display": "Key Attribute Name",
+          "type": "FName",
+          "tooltip": "Int attribute that receives each point's cell key: the attribute to pick on the Sample Radius.",
+          "default": "TEXT(\"CellKey\")",
+          "semantics": "An attribute of this name already on the input is replaced by the key, whatever its type."
+        }
+      },
+      "hints": [
+        {
+          "style": "warning",
+          "text": "Whatever sits between this node and the kernel that queries the points has to leave them as they are. Once a node moves, reorders, merges or adds points, the keys no longer match the positions or the order, and **Sample Radius** returns wrong results with no error.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
+        },
+        {
+          "path": "kweave-editor/codegen-nodes/spatial-queries.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-editor/codegen-nodes/spatial-queries"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/sort-points-by-cell",
+      "source": {
+        "file": "KweaveGPU/Private/Elements/SortByCell/KweaveSortByCellSettings.h",
+        "hash": "7e5d06b301596855b0aa8e7ee0f014ca897618ed"
       }
     },
     "UKweaveStampKeySettings": {
@@ -1366,6 +2326,107 @@
       "source": {
         "file": "KweaveGPU/Private/Elements/StampKey/KweaveStampKeySettings.h",
         "hash": "750bf8b39f9f896ce96a435ac363853990620dc2"
+      }
+    },
+    "UKweaveWriteToNiagaraSettings": {
+      "id": "UKweaveWriteToNiagaraSettings",
+      "name": "Write To Niagara",
+      "plugin": "KweaveBridge",
+      "module": "KweaveNiagara",
+      "classification": "node",
+      "purpose": "Writes points to GPU memory keyed by a Niagara Data Channel asset, where GPU emitters read them through a Kweave Channel with no readback. Points made on the GPU reach GPU particles without coming back to the CPU: Niagara reads them through the **Kweave Channel (GPU)** data interface, and only their count crosses over. The data channel asset is a key and a schema, and nothing is written into the channel's own storage. It suits runtime generation: each PCG component's points live and die with its generated output, so a partition that is cleaned up takes its points out of every reader.",
+      "situation": "A runtime-generated PCG graph makes points on the GPU that a GPU particle system should spawn on, partition by partition.",
+      "mechanism": {
+        "text": "One execution publishes the points on **In** under `Data Channel`, in their order on the pin. Points a GPU node marked removed, such as a GPU cull, are left out, so readers count and spawn only the points kept. The publication lasts as long as the PCG component's generated output: a regeneration replaces it once the new one is on the GPU, and a cleanup removes it. A channel variable with no mapping reads zero."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "The points to publish, as any number of data on one wire.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "The input points, unchanged, for the rest of the graph.",
+            "condition": "when Output Points is on"
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "DataChannel": {
+          "display": "Data Channel",
+          "type": "TObjectPtr<UNiagaraDataChannelAsset>",
+          "tooltip": "Key and payload: Niagara reads the data through a Kweave Channel data interface pointing at the same asset.",
+          "semantics": "Only the asset's variable list is used, so its channel type does not matter. Variables of a type the plugin cannot carry (IDs, spawn info, structs) are left out.",
+          "trap": "Editing the variable list changes what readers look for: points published before the edit stay invisible until their PCG component generates again."
+        },
+        "NiagaraVariablesPCGAttributeMapping": {
+          "display": "Niagara Variables PCGAttribute Mapping",
+          "type": "TMap<FName, FPCGAttributePropertyInputSelector>",
+          "tooltip": "Channel variable name to point property or attribute. Unmapped variables read as zero.",
+          "semantics": "Each key is a channel variable name and each value a stored point property (Position, Rotation, Scale, Bounds Min, Bounds Max, Color, Density, Seed, Steepness) or a per-point attribute named in full. Accessors such as `.X`, `@` names and domains are refused. A single float fills every component of a vector variable, int and bool convert to float, and a rotator, Rotation included, converts only into a Quat variable. Positions are written in world space. **Import Variables From Channel** adds an entry for each channel variable the plugin can carry that has none, and leaves existing entries alone: the stored point property whose name matches the variable's, ignoring case, spaces and underscores, when its type converts, otherwise the attribute of the variable's name. It then reports in the `LogKweaveNiagara` log the channel variables the plugin cannot carry and every entry the node would refuse, except a missing or mismatched attribute, which only the input points reveal. **Remove Unknown Variables** drops the entries of variables the channel does not have or cannot carry. Both buttons change nothing until `Data Channel` is set.",
+          "trap": "An entry the node refuses is an error on the node, and the node publishes nothing. Removing a channel variable the map still names, or giving it a type the plugin cannot carry, does this; **Remove Unknown Variables** clears those entries."
+        },
+        "Visibility": {
+          "display": "Visibility",
+          "type": "EKweaveNiagaraVisibility",
+          "tooltip": "Which Kweave Channel readers see this data.",
+          "default": "EKweaveNiagaraVisibility::Shared",
+          "enum": "EKweaveNiagaraVisibility",
+          "semantics": "Pairs with the reader's Source. Shared suits one Niagara system reading every partition, its Source on All Writers (Merged). Owner Only suits one Niagara system per partition, spawned by the graph under the partition actor with its Source on Owning PCG Component, which reads Shared writers too.",
+          "trap": "An Owner Only publication is invisible to a reader whose Source is All Writers (Merged), and so is everything to an Owning PCG Component reader placed outside the partitions. Both log a warning and, outside Shipping builds, show a message on screen; the second only once it has lasted 2 seconds with other actors' points on the channel."
+        },
+        "bOutputPoints": {
+          "display": "Output Points",
+          "type": "bool",
+          "tooltip": "Forward the input points on the Out pin. Costs a GPU copy of every point, made only while Out is wired or the node is debugged.",
+          "default": "true",
+          "semantics": "On Unreal Engine 5.8 the copy is settled when the graph compiles, so wiring or unwiring **Out**, or switching the node's `Debug`, recompiles the graph's GPU nodes. The 5.7 build of the plugin copies every point whether **Out** is wired or not: there, turn `Output Points` off when nothing reads **Out**.",
+          "trap": "On Unreal Engine 5.8, inspecting the node while **Out** is unwired shows nothing on **Out**: it is written only while the node's `Debug` is on."
+        },
+        "bWaitUntilReadable": {
+          "display": "Wait Until Readable",
+          "type": "bool",
+          "tooltip": "Generation completes only once Kweave Channel readers can see the new points, a few frames after the GPU work. Off: it completes when the work is submitted, and readers keep the previous points until the new ones are in.",
+          "default": "false",
+          "semantics": "Off, the count of kept points reaches the CPU a few frames after the generation completes, and readers switch to the new points in one frame; a first generation shows nothing until then. Runtime generation runs at most 16 components at once by default (`pcg.RuntimeGeneration.NumGeneratingComponents`) and counts each until its generation completes, so off, partitions stream in faster when many generate together, and PCG frees its CPU copy of any input points it uploaded sooner. Either way, when the GPU work never runs, for example while shaders are still compiling, the new points are dropped and the generation still completes; readers then lose the component's previous points too, until it generates again.",
+          "trap": "Off, the component reports its generation finished before readers see the new points, so whatever reacts to that finds the previous points, or none: Blueprint logic on its `On Graph Generated` event, an automated test, a chain of generations. Those need it on."
+        }
+      },
+      "hints": [
+        {
+          "style": "warning",
+          "text": "A removed point stays in its data, so every GPU buffer that carries it is sized for all the input points: the points PCG uploads, the cull's own output and this node's working buffers. When most points are removed, remove them on the CPU, before the GPU nodes: a partition that loads 321,000 points and culls them to about 10,000 on the GPU takes about 30 times the GPU memory it would with the cull on the CPU. The node logs this once, in `LogKweaveNiagara`, when it keeps under a quarter of an input of at least 65,536 points.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "warning",
+          "text": "Nothing published is saved with the level. A PCG component whose generated output was saved, and that does not generate again on load, gives Niagara nothing until it regenerates.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "kweave-bridge/niagara/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge/niagara"
+        },
+        {
+          "path": "kweave-bridge/niagara/auto-spawn.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge/niagara/auto-spawn"
+        },
+        {
+          "path": "kweave-bridge/niagara/kweave-channel-gpu.md",
+          "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge/niagara/kweave-channel-gpu"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/write-to-niagara",
+      "source": {
+        "file": "KweaveNiagara/Private/Elements/KweaveWriteToNiagaraSettings.h",
+        "hash": "5d57d70acfab2e3dcd209ced16a2fa7cb2b35578"
       }
     }
   }

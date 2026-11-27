@@ -305,6 +305,98 @@
     "url": "https://pcgex.gitbook.io/pcgex/cluster-sketch/working-with-cluster-sketch/working-with-cluster-sketch"
   },
   {
+    "id": "working-with-landscape/clusters-to-landscape-splines",
+    "name": "Clusters to Landscape Splines",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "A landscape spline is the landscape's own network tool: control points joined by segments, which raise, lower and paint the terrain under them.",
+    "outline": [
+      "Vtx become control points, edges become segments",
+      "One tangent axis per control point",
+      "What each Vtx and each edge sets",
+      "Spline actors",
+      "Reaching the terrain",
+      "Baking is one way",
+      "What is kept between generations"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/clusters-to-landscape-splines"
+  },
+  {
+    "id": "working-with-landscape/frames-and-placements",
+    "name": "Frames and Placements",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "Every patch covers a frame: a flat rectangle on the landscape with a center, a yaw and a size.",
+    "outline": [
+      "A texture carries its own frame",
+      "Fitting a frame around points",
+      "One frame per placement",
+      "Finding the patches afterwards"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements"
+  },
+  {
+    "id": "working-with-landscape/overview",
+    "name": "Overview",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "A graph that authors the landscape does three things: it reads the terrain, it works out what to change, and it writes the change back.",
+    "outline": [
+      "Reading",
+      "Writing with textures",
+      "Writing with splines",
+      "One graph, end to end"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/overview"
+  },
+  {
+    "id": "working-with-landscape/reading-a-landscape-you-write-to",
+    "name": "Reading a Landscape You Write To",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "A landscape is a stack of edit layers, each holding its own heights and paint weights, shown merged.",
+    "outline": [
+      "Where the feedback comes from",
+      "Choosing what counts as the terrain",
+      "Two lists, two meanings",
+      "The region",
+      "What a read costs",
+      "What a regeneration reuses"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
+  },
+  {
+    "id": "working-with-landscape/the-landscape-layers-surface",
+    "name": "The Landscape Layers Surface",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "What the read outputs: a snapshot of heights and paint layer weights that nodes query like any surface, and what each point takes from it.",
+    "outline": [
+      "A snapshot, queried like a surface",
+      "What each point carries",
+      "Paint layers handed out, paint layers read",
+      "Same content, same data"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/the-landscape-layers-surface"
+  },
+  {
+    "id": "working-with-landscape/writing-texture-patches",
+    "name": "Writing Texture Patches",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "concept",
+    "purpose": "How textures a graph holds in memory become height, paint layers and holes on the landscape, and what the node keeps between generations.",
+    "outline": [
+      "From graph memory to the patch",
+      "One channel, one target",
+      "Height",
+      "World units need a format that can hold them",
+      "Masking and falloff",
+      "The edit layer the patches go to",
+      "What is kept between generations"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/writing-texture-patches"
+  },
+  {
     "id": "working-with-pcgex/additional-systems",
     "name": "Additional Systems",
     "plugin": "PCGExtendedToolkit",
@@ -332,7 +424,7 @@
       "Weights",
       "A blend op's own Weight is ignored by most consumers",
       "Sampling, the most obvious consumer",
-      "One node breaks the rule",
+      "Nodes that create points",
       "Related"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/additional-systems/blending-and-sampling"
@@ -419,7 +511,7 @@
     "name": "Asset Staging",
     "plugin": "PCGExtendedToolkit",
     "kind": "concept",
-    "purpose": "Collections, selectors, and the pick that travels as one attribute until something at the end of the graph spawns it.",
+    "purpose": "Asset staging is how PCGEx puts assets on points: collections describe what can be picked, selectors decide which entry each point gets, and the pick travels with the point until the end of the graph turns it into a mesh, an actor or more PCG data.",
     "outline": [
       "Why a collection"
     ],
@@ -472,7 +564,7 @@
     "name": "Collections",
     "plugin": "PCGExtendedToolkit",
     "kind": "concept",
-    "purpose": "The collection asset model: the collection types, the anatomy every entry shares, sub-collections, and the staging data baked into every row.",
+    "purpose": "A collection is a data asset holding weighted entries, and every entry shares one anatomy: what differs from one to the next is the kind of asset it points at, and what gets baked into it.",
     "outline": [
       "Anatomy of an entry",
       "Staging data"
@@ -540,7 +632,7 @@
     "name": "Staging & Spawning",
     "plugin": "PCGExtendedToolkit",
     "kind": "concept",
-    "purpose": "Turning staged picks into scene content: the spawn route for each entry type, and sockets as attachment points.",
+    "purpose": "Staging decides and records the pick; spawning happens later, in the vanilla Static Mesh Spawner driven by PCGEx Mesh Selector Staged, or in the dedicated Staging : spawn nodes for skinned meshes, actors and PCG data.",
     "outline": [
       "Routing by type",
       "Mixed picks need no splitting to work",
@@ -559,13 +651,14 @@
     "name": "Swapping & Theming",
     "plugin": "PCGExtendedToolkit",
     "kind": "concept",
-    "purpose": "Reskinning a result after distribution: Variant Collections, pick rewriting, and material re-rolls.",
+    "purpose": "A distributed layout is a set of decisions, and themes should not have to re-make them: the desert village and the snow village are the same picks wearing different assets.",
     "outline": [
       "Variant Collections",
       "The Swaps editor",
       "Asset Swaps",
+      "Material Swaps",
       "Staging : Swap",
-      "One level down: materials"
+      "One level down: material variants"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/swapping-and-theming"
   },
@@ -574,7 +667,7 @@
     "name": "The Collection Map",
     "plugin": "PCGExtendedToolkit",
     "kind": "concept",
-    "purpose": "The pick hash and the Map: how a staged point stays resolvable, and the contract every downstream staging node shares.",
+    "purpose": "Once a pick is made, it has to travel: through filters, transforms, merges, and whatever else the graph does before spawning.",
     "outline": [
       "The pick hash",
       "The Map",
@@ -641,6 +734,22 @@
       "Related"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/clusters/paths-and-clusters"
+  },
+  {
+    "id": "working-with-pcgex/debugging",
+    "name": "Debugging",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "concept",
+    "purpose": "The debug subgraphs that ship with PCGEx, for seeing paths, clusters, filter results and heuristic costs in the viewport.",
+    "outline": [
+      "Points, or the structure they carry",
+      "Where they are",
+      "Which one to reach for",
+      "Safe to leave in a graph you ship",
+      "Settings",
+      "Related"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/debugging"
   },
   {
     "id": "working-with-pcgex/filters",
@@ -902,6 +1011,25 @@
       "Detection"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/tips-and-tricks/vanilla-pcg/editoronly-subgraphs"
+  },
+  {
+    "id": "working-with-pcgex/tips-and-tricks/vanilla-pcg/gpu-grassmaps",
+    "name": "GPU Grassmaps",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "concept",
+    "purpose": "WIP",
+    "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/tips-and-tricks/vanilla-pcg/gpu-grassmaps"
+  },
+  {
+    "id": "working-with-pcgex/tips-and-tricks/vanilla-pcg/grassmaps-fix",
+    "name": "Grassmaps Fix",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "concept",
+    "purpose": "In stock UE 5.8.1+, the PCG Generate Landscape Textures node doesn’t handle rotated landscapes.",
+    "outline": [
+      "Good to know"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/tips-and-tricks/vanilla-pcg/grassmaps-fix"
   },
   {
     "id": "working-with-pcgex/tips-and-tricks/vanilla-pcg/merge-before-spawn",
@@ -3389,6 +3517,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/get-mesh-points"
   },
   {
+    "id": "UKweaveGetTextureDataSettings",
+    "name": "Get Texture Data",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "The vanilla Get Texture Data node, keeping its texture loaded until the PCG component or cell that ran it is cleaned up.",
+    "situation": "A large cell of a partitioned PCG graph loads a texture that GPU nodes in smaller cells read long after it was loaded.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/get-texture-data"
+  },
+  {
     "id": "UKweaveGPUSettings",
     "name": "HLSL",
     "plugin": "KweaveBridge",
@@ -3425,9 +3563,59 @@
     "plugin": "KweaveBridge",
     "kind": "entry",
     "classification": "node",
-    "purpose": "Samples points on every static mesh of a mesh list, on the GPU, and outputs one point data per mesh.",
+    "purpose": "Samples points on every mesh of a mesh list, on the GPU, and outputs one point data per mesh.",
     "situation": "The same meshes are placed many times across a level, and every placement needs points on its surface.",
     "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler"
+  },
+  {
+    "id": "UKweavePrepareDynamicMeshesSettings",
+    "name": "Prepare Dynamic Meshes",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Packs dynamic meshes so a Mesh Sampler or a Mesh List reads them on the GPU like the static meshes of a mesh list.",
+    "situation": "A mesh built inside the PCG graph by the vanilla dynamic mesh nodes has to receive points on its surface, on the GPU.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-dynamic-meshes"
+  },
+  {
+    "id": "UKweavePreparePolylinesSettings",
+    "name": "Prepare Polylines",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Writes the bounds of each polyline to an attribute set on the GPU, so a Sample Polylines node reads only the segments near a position.",
+    "situation": "A kernel tests each of its elements against many polylines, or against long ones, and only the segments near each element matter.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-polylines"
+  },
+  {
+    "id": "UKweaveSaveTextureToAssetSettings",
+    "name": "Save Texture to Asset",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "The vanilla Save Texture to Asset node, with the saved texture's settings and its stored format exposed.",
+    "situation": "A texture a graph produces has to land in the content browser already set up for its use, without a fix-up pass after every save.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/save-texture-to-asset"
+  },
+  {
+    "id": "UKweaveSelfPruningSettings",
+    "name": "Self Pruning",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Removes on the GPU every point whose box overlaps a point kept before it in the same data, largest first by default.",
+    "situation": "A sampler has produced dense points of mixed sizes, and the meshes spawned on them must not intersect.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/self-pruning"
+  },
+  {
+    "id": "UKweaveSortByCellSettings",
+    "name": "Sort Points By Cell",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Sorts each point data by grid cell on the GPU and writes every point's cell key, the order a Sample Radius node needs to read only the cells in its reach.",
+    "situation": "A kernel measures density or averages an attribute around each element of a large point data, and only the points near each query matter.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/sort-points-by-cell"
   },
   {
     "id": "UKweaveStampKeySettings",
@@ -3438,6 +3626,16 @@
     "purpose": "Writes a key onto point data on the GPU: one int32 per data, repeated on every point of that data, with no readback.",
     "situation": "A GPU node has produced one point data per mesh with no mesh ID on the points, and those data have to be matched in **Copy Points**.",
     "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/stamp-data-key"
+  },
+  {
+    "id": "UKweaveWriteToNiagaraSettings",
+    "name": "Write To Niagara",
+    "plugin": "KweaveBridge",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Writes points to GPU memory keyed by a Niagara Data Channel asset, where GPU emitters read them through a Kweave Channel with no readback.",
+    "situation": "A runtime-generated PCG graph makes points on the GPU that a GPU particle system should spawn on, partition by partition.",
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/write-to-niagara"
   },
   {
     "id": "UPCGExActionProviderSettings",
@@ -3582,6 +3780,16 @@
     "purpose": "Measures every attribute on the input and reports what it found: extremes, average, how many distinct values there are, how many occur exactly once, and how many points never moved off the attribute's default.",
     "situation": "A value is behaving strangely and you need to know its real spread, or a graph has to branch on whether an attribute was ever written to.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/analyze/attribute-stats"
+  },
+  {
+    "id": "UPCGExAttributesToPinsSettings",
+    "name": "Attributes to Pins",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Hands back chosen values of a dataset one pin at a time.",
+    "situation": "A batch of settings travelling as one attribute set, where each downstream node needs a single value of it on an override pin.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/attributes-to-pins"
   },
   {
     "id": "UPCGExAttributesToTagsSettings",
@@ -3975,6 +4183,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/clusters/generate/cluster-dual-graph"
   },
   {
+    "id": "UPCGExBuildVariantCollectionSettings",
+    "name": "Build Variant Collection",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Material swaps normally live on a saved Variant Collection.",
+    "situation": "Which materials a layout swaps is computed by the graph or read from a table, so no saved variant can name the swaps up front.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/utilities/build-variant-collection"
+  },
+  {
     "id": "UPCGExBuildVoronoiGraph2DSettings",
     "name": "Cluster : Voronoi 2D",
     "category": "Cluster",
@@ -4313,6 +4531,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/connectors/constraint-preset"
   },
   {
+    "id": "UPCGExCopyAttributesByIndexSettings",
+    "name": "Copy Attributes by Index",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Writes onto each point the attribute values of one point of another dataset: the point carries an index, and the Sources point at that index is where its values come from.",
+    "situation": "Points were split off a dataset and reworked, and values the original still holds have to come back onto them through the index each point kept.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/modify/copy-attributes-by-index"
+  },
+  {
     "id": "UPCGExCopyAttributesSettings",
     "name": "Copy Attributes",
     "plugin": "PCGExtendedToolkit",
@@ -4373,6 +4601,17 @@
     "purpose": "Charges whatever a number on the cluster says to charge.",
     "situation": "The cost of crossing ground is already recorded on the cluster and a route needs to respect it.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/pathfinding/heuristics/heuristics-attribute"
+  },
+  {
+    "id": "UPCGExCreateLandscapeSplineSettings",
+    "name": "Cluster : Create Landscape Spline",
+    "category": "Cluster",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Presses a cluster's shape into the terrain.",
+    "situation": "A road, river or path network that already exists as a cluster and should carve and paint the landscape under it.",
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/create-landscape-spline"
   },
   {
     "id": "UPCGExCreateMatchAttrToAttrSettings",
@@ -4755,7 +4994,7 @@
     "plugin": "PCGExtendedToolkit",
     "kind": "entry",
     "classification": "provider",
-    "purpose": "Turns a dataset pairing into a filter verdict.",
+    "purpose": "Turns a dataset pairing into a filter verdict: the match rules that normally tell a node which target data goes with which input are wired here instead, and whether this dataset pairs with anything on the Targets pin becomes the pass or fail.",
     "situation": "Whole datasets have to be kept or dropped according to which reference dataset they belong with.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/filters/point-filters/filter-data-match"
   },
@@ -4882,9 +5121,19 @@
     "plugin": "PCGExtendedToolkit",
     "kind": "entry",
     "classification": "instanced_factory",
-    "purpose": "Decides which actors a level export opens up.",
+    "purpose": "Decides which actors a level export opens up for their meshes.",
     "situation": "A level export came back with hand-placed scenery as actor references when those actors should have arrived as staged meshes.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/helpers/actor-mesh-classificator"
+  },
+  {
+    "id": "UPCGExDefaultActorSplineClassificator",
+    "name": "Default Actor Spline Classificator",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "instanced_factory",
+    "purpose": "Decides which actors a level export takes apart for their splines.",
+    "situation": "A level holds roads, fences or rivers drawn as splines, and a graph placing the captured arrangement needs those curves as spline data.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/helpers/actor-spline-classificator"
   },
   {
     "id": "UPCGExDefaultBoundsEvaluator",
@@ -4905,6 +5154,16 @@
     "purpose": "The exporter that runs when a PCG Data Asset Collection captures a level, or an actor's attached subtree, and nothing else is assigned.",
     "situation": "A level was dressed by hand, and the capture has to keep its meshes, its configured actors and its nested level instances apart.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/pcg-data-asset-collection/level-data-exporter-default"
+  },
+  {
+    "id": "UPCGExDensitySurfaceSamplerSettings",
+    "name": "Density Surface Sampler",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Replaces a Surface Sampler at full density followed by a prune on the layers and a Fuse Points pass: candidates are thinned against the density before any point exists, and by default the survivors stay evenly spread at every density.",
+    "situation": "A landscape scatter whose density should follow one paint layer and stop wherever a mask layer is absent.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/sampling/density-surface-sampler"
   },
   {
     "id": "UPCGExDestroyActorSettings",
@@ -6662,6 +6921,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/clusters/utilities/pack-and-unpack/cluster-pack"
   },
   {
+    "id": "UPCGExPartitionGridSettings",
+    "name": "Partition Grid",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Lists the partitions a partitioned PCG volume with the same bounds would get on one grid, and creates no partition actor to do it.",
+    "situation": "Work written for partitioned generation has to run over an area cell by cell, without the partition actors a partitioned volume would spawn.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/partition-grid"
+  },
+  {
     "id": "UPCGExPartitionIdentifierSettings",
     "name": "Partition Identifier",
     "plugin": "PCGExtendedToolkit",
@@ -6846,6 +7115,17 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/modify/path-stitch"
   },
   {
+    "id": "UPCGExPathTaperSettings",
+    "name": "Path : Taper",
+    "category": "Path",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Fades a value in from the ends of a path.",
+    "situation": "Meshes along a path that must shrink toward both ends over a set distance, on runs of every length.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/analyze/path-taper"
+  },
+  {
     "id": "UPCGExPathToClustersSettings",
     "name": "Path : To Clusters",
     "category": "Path",
@@ -6972,6 +7252,16 @@
     "purpose": "Reduces a whole dataset to the box that contains it.",
     "situation": "A group of points that needs to be treated as one object downstream, or measured without being changed.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/modify/points-to-bounds"
+  },
+  {
+    "id": "UPCGExPointsToTextureFrameSettings",
+    "name": "Points to Texture Frame",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch.",
+    "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame"
   },
   {
     "id": "UPCGExPreloadResourcesSettings",
@@ -7298,6 +7588,16 @@
     "purpose": "Asks whether there is geometry in a given direction from each element, and how far away it sits.",
     "situation": "Elements should survive only where something solid sits in a given direction, or only where the gap before it is short enough.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/filters/point-filters/spatial/filter-raycast"
+  },
+  {
+    "id": "UPCGExReadLandscapeLayersSettings",
+    "name": "Read Landscape Layers",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Gives a graph the terrain it should react to, which is not always the terrain as displayed.",
+    "situation": "A graph that samples the landscape and also writes patches or splines to it, and must not react to its own output.",
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/read-landscape-layers"
   },
   {
     "id": "UPCGExRecursionTrackerSettings",
@@ -7917,6 +8217,20 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/generate/spline-to-path"
   },
   {
+    "id": "UPCGExSplitJoinIntegerSettings",
+    "name": "Split / Join Integer",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "aliases": [
+      "Split Integer",
+      "Join Integer"
+    ],
+    "purpose": "Carries an integer through a stage that cannot hold it whole.",
+    "situation": "Staged points pass through a stage that only keeps 32-bit integers and must still resolve to their collection entries afterwards.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/modify/split-join-integer"
+  },
+  {
     "id": "UPCGExSplitPathSettings",
     "name": "Path : Split",
     "category": "Path",
@@ -8289,6 +8603,17 @@
     "purpose": "Fills a path in.",
     "situation": "An authored or generated outline that should become a solid piece of ground, water or floor.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/topology/topology-path-surface"
+  },
+  {
+    "id": "UPCGExTopologyPathSweepSettings",
+    "name": "Topology : Path Sweep",
+    "category": "Topology",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Gives a path a cross-section: a profile, itself a path drawn flat, is repeated at every path point and the copies are joined into a dynamic mesh, a ribbon or a wall from an open profile, a tube from a closed one.",
+    "situation": "A path that should become a strip of geometry with a constant cross-section: a ribbon, a wall, a ledge or a pipe.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/topology/topology-path-sweep"
   },
   {
     "id": "UPCGExTopologyPointSurfaceSettings",
@@ -8719,7 +9044,7 @@
     "kind": "entry",
     "classification": "asset",
     "purpose": "A Variant Collection themes other collections: it declares source collections and, per source, rows saying what a source entry resolves to instead.",
-    "situation": "One distributed layout has to ship in several dressed versions, and every version differs only in which assets the same picks resolve to.",
+    "situation": "One distributed layout has to ship in several dressed versions, and every version differs only in which assets and materials the same picks resolve to.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/variant-collection"
   },
   {
@@ -8887,6 +9212,16 @@
     "purpose": "Writes position-in-the-data as attributes.",
     "situation": "Anything downstream that has to know where an element sits in a sequence, or how big the sequence is, without recomputing it.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/write-index"
+  },
+  {
+    "id": "UPCGExWriteLandscapeTexturePatchesSettings",
+    "name": "Write Landscape Texture Patches",
+    "plugin": "PCGExElementsLandscape",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Turns textures a graph holds in memory into landscape edits.",
+    "situation": "A graph that generates or processes textures and needs them applied to the terrain as patches it can regenerate.",
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
   },
   {
     "id": "UPCGExWritePathPropertiesSettings",
