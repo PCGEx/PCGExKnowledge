@@ -7878,8 +7878,8 @@
           "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/modify/meta-cleanup"
         },
         {
-          "path": "node-library/utilities/misc/flatten.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/misc/flatten"
+          "path": "node-library/utilities/flatten.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/flatten"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/common-settings/data-utils/attribute-gather-details",
@@ -7950,8 +7950,8 @@
           "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/what-pcgex-adds"
         },
         {
-          "path": "node-library/metadata/keys/promote-attributes.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/promote-attributes"
+          "path": "node-library/metadata/keys/hoist-attributes.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/hoist-attributes"
         },
         {
           "path": "working-with-pcgex/additional-systems/matching.md",
@@ -9365,8 +9365,8 @@
           "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/clusters"
         },
         {
-          "path": "node-library/clusters/generate/cluster-fuse.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/clusters/generate/cluster-fuse"
+          "path": "node-library/clusters/refine/cluster-fuse.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/clusters/refine/cluster-fuse"
         },
         {
           "path": "node-library/paths/intersect/README.md",
@@ -10470,8 +10470,8 @@
           "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/what-pcgex-adds"
         },
         {
-          "path": "node-library/paths/generate/path-subdivide.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/generate/path-subdivide"
+          "path": "node-library/paths/modify/path-subdivide.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/modify/path-subdivide"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/common-settings/manhattan-details",
@@ -19180,7 +19180,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/control-flow/uber-branch.md",
@@ -31805,7 +31805,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/discarding/discard-by-point-count.md",
@@ -32523,10 +32523,10 @@
         },
         {
           "path": "node-library/utilities/debug/draw-attributes.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/draw-attributes"
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/flush-debug",
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes/flush-debug",
       "source": {
         "file": "PCGExFoundations/Public/Elements/Debug/PCGExFlushDebug.h",
         "hash": "68c5f666c17a40b23fd38c200cc102d598c03077"
@@ -34010,9 +34010,9 @@
         "bUseRegisteredHandlers": {
           "display": "Use Registered Handlers",
           "type": "bool",
-          "tooltip": "Run every export handler registered by other modules (e.g. cluster sketches). Off keeps only the built-in Mesh / Actor / Level handlers.",
+          "tooltip": "Run every export handler registered by other modules (e.g. cluster sketches). Off keeps only the built-in Mesh / Actor / Level / Spline handlers.",
           "default": "true",
-          "semantics": "On, handlers other modules registered take part in both passes: one may claim an actor ahead of the built-in classification, and the others harvest their own kind of component from the export root and from every actor taken apart for its meshes or its splines, onto their own pin and into their own collection slot. Off keeps the built-in handlers only, the Splines one included, so a level dressed with cluster sketch components exports them nowhere and nothing warns about it.",
+          "semantics": "On, handlers other modules registered take part in both passes: one may claim an actor ahead of the built-in classification, and the others harvest their own kind of component from the export root and from every actor taken apart for its meshes or its splines, onto their own pin and into their own collection slot. Off, a level dressed with cluster sketch components exports them nowhere, and nothing warns about it.",
           "interacts_with": [
             "bGenerateCollections"
           ]
@@ -34099,7 +34099,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/pcg-data-asset-collection/level-data-exporter-default",
       "source": {
         "file": "PCGExCollections/Public/Helpers/PCGExDefaultLevelDataExporter.h",
-        "hash": "224db366b52662bb3fc537af4c2fbda15b1235f7"
+        "hash": "5f63db962687c4d6109945f53bd3d57243f5e1b5"
       }
     },
     "UPCGExDensitySurfaceSamplerSettings": {
@@ -34520,7 +34520,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#reading-from-the-level",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#reading-from-the-level"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#reading-from-the-level"
         },
         {
           "path": "node-library/utilities/control-flow/wait-for-pcg-data.md",
@@ -34840,7 +34840,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/discarding/discard-same.md",
@@ -35064,7 +35064,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/discarding/discard-by-point-count.md",
@@ -35221,7 +35221,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/control-flow/wait-for-pcg-data.md",
@@ -35766,10 +35766,10 @@
         },
         {
           "path": "node-library/utilities/debug/flush-debug.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/flush-debug"
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes/flush-debug"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/draw-attributes",
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes",
       "source": {
         "file": "PCGExFoundations/Public/Elements/Debug/PCGExDrawAttributes.h",
         "hash": "a44c375f2d226dfc435ce00b32d80e8c54567062"
@@ -43251,7 +43251,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#the-stock-node-with-the-corners-filled-in"
         },
         {
           "path": "node-library/utilities/control-flow/wait-for-pcg-data.md",
@@ -45142,7 +45142,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/data-cache/set-cached-data.md",
@@ -46013,7 +46013,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#reading-from-the-level",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#reading-from-the-level"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#reading-from-the-level"
         },
         {
           "path": "node-library/utilities/data-cache/get-cached-data.md",
@@ -48041,7 +48041,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/control-flow/break.md",
@@ -49756,7 +49756,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#the-stock-node-with-the-corners-filled-in"
         },
         {
           "path": "node-library/utilities/sorting/sorting-rule.md",
@@ -55338,7 +55338,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/partition-identifier.md",
@@ -55546,7 +55546,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#making-randomness-repeatable",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#making-randomness-repeatable"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#making-randomness-repeatable"
         },
         {
           "path": "node-library/utilities/discarding/spatial-triage.md",
@@ -67079,7 +67079,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/control-flow/iterations.md",
@@ -75737,7 +75737,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/data-cache/get-cached-data.md",
@@ -77270,7 +77270,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#the-stock-node-with-the-corners-filled-in"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#the-stock-node-with-the-corners-filled-in"
         },
         {
           "path": "node-library/utilities/sorting/sorting-rule.md",
@@ -77447,7 +77447,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/partition-identifier.md",
@@ -84164,7 +84164,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "working-with-pcgex/filters/README.md",
@@ -86369,7 +86369,7 @@
       "related": [
         {
           "path": "working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs.md#deciding-whether-to-run-at-all"
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#deciding-whether-to-run-at-all"
         },
         {
           "path": "node-library/utilities/control-flow/dispatch-subgraphs.md",

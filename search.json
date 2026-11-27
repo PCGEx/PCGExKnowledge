@@ -39,7 +39,7 @@
       "Getting it",
       "What the agent can do"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-assistant"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-assistant"
   },
   {
     "id": "pcgex-toolset",
@@ -54,7 +54,7 @@
       "Without an agent",
       "The dump"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset"
   },
   {
     "id": "pcgex-toolset-cluster-sketch",
@@ -66,7 +66,7 @@
       "Requirements",
       "What it registers"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset-cluster-sketch"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset-cluster-sketch"
   },
   {
     "id": "pcgex-toolset-cluster-sketch/cluster-sketch",
@@ -88,7 +88,7 @@
       "Rules",
       "Example documents"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset-cluster-sketch/cluster-sketch"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset-cluster-sketch/cluster-sketch"
   },
   {
     "id": "pcgex-toolset-valency",
@@ -100,7 +100,7 @@
       "Requirements",
       "What it registers"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset-valency"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset-valency"
   },
   {
     "id": "pcgex-toolset-valency/valency",
@@ -136,7 +136,7 @@
       "Rules",
       "Example documents"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset-valency/valency"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset-valency/valency"
   },
   {
     "id": "pcgex-toolset/authoring-with-an-agent",
@@ -168,7 +168,7 @@
       "Actions",
       "Guides"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset/authoring-with-an-agent"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset/authoring-with-an-agent"
   },
   {
     "id": "pcgex-toolset/collections",
@@ -189,7 +189,7 @@
       "Rules",
       "Example documents"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset/collections"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset/collections"
   },
   {
     "id": "pcgex-toolset/properties",
@@ -211,7 +211,7 @@
       "Rules",
       "Example documents"
     ],
-    "url": "https://pcgex.gitbook.io/pcgex/ai/pcgex-toolset/properties"
+    "url": "https://pcgex.gitbook.io/pcgex/ai/working-with-an-agent/pcgex-toolset/properties"
   },
   {
     "id": "working-with-cluster-sketch/authoring",
@@ -2721,7 +2721,7 @@
     "classification": "shared_struct",
     "purpose": "Prefers modules that get on with their parent, read from Affinity Map assets.",
     "situation": "A library where some pieces belong beside each other and some do not, and saying so once beats writing it into every rule.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-affinity"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-affinity"
   },
   {
     "id": "FPCGExGrammarBias_AttributeDriven",
@@ -2732,7 +2732,7 @@
     "classification": "shared_struct",
     "purpose": "Scales one tagged family of candidates along growth depth, over a band you name.",
     "situation": "One category of module belongs at a particular depth band and nowhere else.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-attribute-driven"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-attribute-driven"
   },
   {
     "id": "FPCGExGrammarBias_ConnectorIdentifier",
@@ -2743,7 +2743,7 @@
     "classification": "shared_struct",
     "purpose": "Reweights by connector identifier, the per-module socket name.",
     "situation": "A naming convention already exists on the sockets and should drive where growth expands.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-identifier"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-identifier"
   },
   {
     "id": "FPCGExGrammarBias_ConnectorPriority",
@@ -2754,7 +2754,7 @@
     "classification": "shared_struct",
     "purpose": "Reads the priority authored on the connector itself and turns it into a preference.",
     "situation": "Connector priorities are already authored and should shape a grammar as well as a plain growth.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-priority"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-priority"
   },
   {
     "id": "FPCGExGrammarBias_ConnectorTypePref",
@@ -2765,7 +2765,7 @@
     "classification": "shared_struct",
     "purpose": "Reweights candidates by the type of the connector they would grow from, so a run can be steered to expand along one kind of socket before another.",
     "situation": "A structure that should follow one kind of connection first, corridors before doors, beams before panels.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-type-preference"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-type-preference"
   },
   {
     "id": "FPCGExGrammarBias_Cooldown",
@@ -2776,7 +2776,7 @@
     "classification": "shared_struct",
     "purpose": "Penalises whatever was picked recently, for a number of steps.",
     "situation": "A run producing visible runs of one module, where spacing them out is all that is wanted.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-cooldown"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-cooldown"
   },
   {
     "id": "FPCGExGrammarBias_DepthPreference",
@@ -2787,7 +2787,7 @@
     "classification": "shared_struct",
     "purpose": "Weights candidates by how many attachments separate the connector they would grow from its seed.",
     "situation": "A silhouette that should be compact or reaching, expressed as a preference rather than as a hard depth cap.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-depth-preference"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-depth-preference"
   },
   {
     "id": "FPCGExGrammarBias_DistancePreference",
@@ -2798,7 +2798,7 @@
     "classification": "shared_struct",
     "purpose": "The metric sibling of Bias : Depth Preference.",
     "situation": "A library of mixed-size pieces where counting attachments no longer describes how far the run has got.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-distance-preference"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-distance-preference"
   },
   {
     "id": "FPCGExGrammarBias_ModuleDescriptor",
@@ -2809,7 +2809,7 @@
     "classification": "shared_struct",
     "purpose": "Leans the draw toward modules a descriptor names, using the same descriptor a placing node takes.",
     "situation": "Wanting more of a family of modules somewhere without forbidding the rest, when a tag on its own does not describe the family.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-module-descriptor"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-module-descriptor"
   },
   {
     "id": "FPCGExGrammarBias_PityCounter",
@@ -2820,7 +2820,7 @@
     "classification": "shared_struct",
     "purpose": "Boosts matching candidates the longer they go unpicked, and resets a candidate the moment it is chosen.",
     "situation": "A library where some pieces keep losing the draw and the result reads repetitive because of it.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-pity-counter"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-pity-counter"
   },
   {
     "id": "FPCGExGrammarBias_Quota",
@@ -2831,7 +2831,7 @@
     "classification": "shared_struct",
     "purpose": "Nudges the run toward a target proportion of placements matching a predicate.",
     "situation": "A ratio that should hold across a region, where being close is good enough.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-quota"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-quota"
   },
   {
     "id": "FPCGExGrammarBias_Spatial",
@@ -2842,7 +2842,7 @@
     "classification": "shared_struct",
     "purpose": "The soft form of Constraint : Spatial.",
     "situation": "Growth that should prefer a region without being forbidden from leaving it.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-spatial"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-spatial"
   },
   {
     "id": "FPCGExGrammarBias_TagWeight",
@@ -2853,7 +2853,7 @@
     "classification": "shared_struct",
     "purpose": "The plainest bias in the set: a flat multiplier on candidates matching a tag predicate, with everything else left neutral.",
     "situation": "Prefer or suppress a category, by however much, with nothing conditional about it.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tag-weight"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tag-weight"
   },
   {
     "id": "FPCGExGrammarBias_TargetProximity",
@@ -2864,7 +2864,7 @@
     "classification": "shared_struct",
     "purpose": "Steers a run toward live target connectors: nearer scores higher, and optionally facing them counts too.",
     "situation": "Growth that should find its way to something rather than be confined while doing so.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-target-proximity"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-target-proximity"
   },
   {
     "id": "FPCGExGrammarBias_TensorAlignment",
@@ -2875,7 +2875,7 @@
     "classification": "shared_struct",
     "purpose": "Reweights candidates by how well their connector aligns with a tensor field.",
     "situation": "One field, and parts of the grammar that should obey it more than others.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tensor-alignment"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tensor-alignment"
   },
   {
     "id": "FPCGExGrammarBiasBase",
@@ -2896,7 +2896,7 @@
     "classification": "shared_struct",
     "purpose": "Refuses candidates by the claim state of the parent module connectors: how many of its sockets are already spent, and which ones.",
     "situation": "A placement that should depend on how much of its parent is already used up.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-claim-facts"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-claim-facts"
   },
   {
     "id": "FPCGExGrammarConstraint_Count",
@@ -2907,7 +2907,7 @@
     "classification": "shared_struct",
     "purpose": "Bounds how many placements in the active scope match a tag predicate, from below, from above, or both.",
     "situation": "A count that has to come out right rather than merely be likely.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-count"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-count"
   },
   {
     "id": "FPCGExGrammarConstraint_DependsOn",
@@ -2918,7 +2918,7 @@
     "classification": "shared_struct",
     "purpose": "Orders two kinds of placement without ordering the graph.",
     "situation": "One thing has to exist before another may be placed, and the grammar is not the natural place to say so.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-depends-on"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-depends-on"
   },
   {
     "id": "FPCGExGrammarConstraint_ForbidPair",
@@ -2929,7 +2929,7 @@
     "classification": "shared_struct",
     "purpose": "Mutual exclusion between two kinds of module.",
     "situation": "Two things that must not appear together, where either could plausibly be placed first.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-forbid-pair"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-forbid-pair"
   },
   {
     "id": "FPCGExGrammarConstraint_Once",
@@ -2940,7 +2940,7 @@
     "classification": "shared_struct",
     "purpose": "Lets one specific module appear at most once in the active scope.",
     "situation": "Exactly one of a named module, and no way to express that as a tag.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-once"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-once"
   },
   {
     "id": "FPCGExGrammarConstraint_OrbitalFacts",
@@ -2951,7 +2951,7 @@
     "classification": "shared_struct",
     "purpose": "Refuses candidates by an orbital fact of either the parent module or the candidate itself.",
     "situation": "A placement that should depend on the orbital shape of what it is attaching to.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-orbital-facts"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-orbital-facts"
   },
   {
     "id": "FPCGExGrammarConstraint_Reach",
@@ -2962,7 +2962,7 @@
     "classification": "shared_struct",
     "purpose": "A corridor constraint.",
     "situation": "Growth that has somewhere to be, and should not spread away from the route while getting there.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-reach"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-reach"
   },
   {
     "id": "FPCGExGrammarConstraint_Spatial",
@@ -2973,7 +2973,7 @@
     "classification": "shared_struct",
     "purpose": "The keep-in and keep-out rule, scoped to whatever node or region hosts it.",
     "situation": "A region of the grammar that must build inside, or outside, a space you supplied.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-spatial"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-spatial"
   },
   {
     "id": "FPCGExGrammarConstraint_Unique",
@@ -2984,7 +2984,7 @@
     "classification": "shared_struct",
     "purpose": "Once anything matching the predicate is placed in the active scope, later matches are refused.",
     "situation": "One boss room per floor, one entrance per building, one of a kind rather than one named thing.",
-    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-unique"
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-unique"
   },
   {
     "id": "FPCGExGrammarConstraintBase",
@@ -3575,7 +3575,7 @@
     "classification": "node",
     "purpose": "Packs dynamic meshes so a Mesh Sampler or a Mesh List reads them on the GPU like the static meshes of a mesh list.",
     "situation": "A mesh built inside the PCG graph by the vanilla dynamic mesh nodes has to receive points on its surface, on the GPU.",
-    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-dynamic-meshes"
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/prepare-dynamic-meshes"
   },
   {
     "id": "UKweavePreparePolylinesSettings",
@@ -4611,7 +4611,7 @@
     "classification": "node",
     "purpose": "Presses a cluster's shape into the terrain.",
     "situation": "A road, river or path network that already exists as a cluster and should carve and paint the landscape under it.",
-    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/create-landscape-spline"
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/create-landscape-spline"
   },
   {
     "id": "UPCGExCreateMatchAttrToAttrSettings",
@@ -5016,7 +5016,7 @@
     "classification": "node",
     "purpose": "Clears debug drawing from the viewport.",
     "situation": "A viewport cluttered with debug drawing from earlier runs or from nodes since disabled.",
-    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/flush-debug"
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes/flush-debug"
   },
   {
     "id": "UPCGExDecompBSPOccupancy",
@@ -5256,7 +5256,7 @@
     "classification": "node",
     "purpose": "Draws attribute values in the viewport so they can be looked at rather than inferred.",
     "situation": "A graph producing the wrong result for a reason that would be obvious if the intermediate values could be seen.",
-    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/debug/draw-attributes"
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/draw-attributes"
   },
   {
     "id": "UPCGExDynamicMeshFilterProviderSettings",
@@ -7261,7 +7261,7 @@
     "classification": "node",
     "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch.",
     "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
-    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame"
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame"
   },
   {
     "id": "UPCGExPreloadResourcesSettings",
@@ -7597,7 +7597,7 @@
     "classification": "node",
     "purpose": "Gives a graph the terrain it should react to, which is not always the terrain as displayed.",
     "situation": "A graph that samples the landscape and also writes patches or splines to it, and must not react to its own output.",
-    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/read-landscape-layers"
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/read-landscape-layers"
   },
   {
     "id": "UPCGExRecursionTrackerSettings",
@@ -9221,7 +9221,7 @@
     "classification": "node",
     "purpose": "Turns textures a graph holds in memory into landscape edits.",
     "situation": "A graph that generates or processes textures and needs them applied to the terrain as patches it can regenerate.",
-    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
+    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches"
   },
   {
     "id": "UPCGExWritePathPropertiesSettings",

@@ -2578,10 +2578,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-tag-weight.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tag-weight"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tag-weight"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-affinity",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-affinity",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_Affinity.h",
         "hash": "8ec51590e59e756a2912324af7349dfd3460f4db"
@@ -2749,14 +2749,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-depth-preference.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-depth-preference"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-depth-preference"
         },
         {
           "path": "node-library/grammar/biases/bias-tag-weight.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tag-weight"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tag-weight"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-attribute-driven",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-attribute-driven",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_AttributeDriven.h",
         "hash": "ce660f591589c74ff76f932dfb95b30f5dd130a2"
@@ -2861,14 +2861,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-connector-type-preference.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-type-preference"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-type-preference"
         },
         {
           "path": "working-with-valency/authoring/authoring-connectors.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/authoring-connectors"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-identifier",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-identifier",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_ConnectorIdentifier.h",
         "hash": "e799e045660bb8b419f106372ee87c5898f751ab"
@@ -2980,14 +2980,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-connector-type-preference.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-type-preference"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-type-preference"
         },
         {
           "path": "working-with-valency/authoring/authoring-connectors.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/authoring-connectors"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-priority",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-priority",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_ConnectorPriority.h",
         "hash": "38eba320511c81f36f713572358efc72f39f4ae7"
@@ -3080,14 +3080,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-connector-identifier.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-identifier"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-identifier"
         },
         {
           "path": "node-library/grammar/biases/bias-connector-priority.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-priority"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-priority"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-connector-type-preference",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-connector-type-preference",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_ConnectorTypePref.h",
         "hash": "97f6e9bbf354c9b81f702ea41b318fd3a7b4a604"
@@ -3248,10 +3248,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-pity-counter.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-pity-counter"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-pity-counter"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-cooldown",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-cooldown",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_Cooldown.h",
         "hash": "36c5391a94fedb872cad09a54db757457deab6b3"
@@ -3359,10 +3359,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-distance-preference.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-distance-preference"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-distance-preference"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-depth-preference",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-depth-preference",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_DepthPreference.h",
         "hash": "a92937b2d4328e0e50060a8548e1bcdcfcc2b4ea"
@@ -3470,10 +3470,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-depth-preference.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-depth-preference"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-depth-preference"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-distance-preference",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-distance-preference",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_DistancePreference.h",
         "hash": "a1c8c65532a098615d673cdd46a57aeef555c586"
@@ -3605,14 +3605,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-tag-weight.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tag-weight"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tag-weight"
         },
         {
           "path": "node-library/grammar/nodes/nodes/module-descriptor.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/nodes/nodes/module-descriptor"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-module-descriptor",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-module-descriptor",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_ModuleDescriptor.h",
         "hash": "932e5f9ce2ad1467110f812b391c68aebf6ff869"
@@ -3765,10 +3765,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-cooldown.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-cooldown"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-cooldown"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-pity-counter",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-pity-counter",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_PityCounter.h",
         "hash": "d455b2f923b9715504fc8fe729ff06ab0b6e1c9c"
@@ -3887,10 +3887,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-count.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-count"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-count"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-quota",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-quota",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_Quota.h",
         "hash": "b47d7305530d2213d8075c0dd3a827d639bea5a5"
@@ -4041,10 +4041,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-spatial.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-spatial"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-spatial"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-spatial",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-spatial",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_Spatial.h",
         "hash": "9522f4d2fd69f5fb5a1aaff22026b0c673d9f037"
@@ -4166,14 +4166,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-affinity.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-affinity"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-affinity"
         },
         {
           "path": "node-library/grammar/biases/bias-quota.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-quota"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-quota"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tag-weight",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tag-weight",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_TagWeight.h",
         "hash": "3560becc670a78e06e206b50c75562de3f3e8a09"
@@ -4355,10 +4355,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-reach.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-reach"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-reach"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-target-proximity",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-target-proximity",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_TargetProximity.h",
         "hash": "26e59ba69662f0f6a182a67fa474f0aab99577b3"
@@ -4528,7 +4528,7 @@
           "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/systems/biases"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-tensor-alignment",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-tensor-alignment",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Biases/PCGExBias_TensorAlignment.h",
         "hash": "abfe413d3af292df2dfeccaac29d0627f683ddce"
@@ -4824,14 +4824,14 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-orbital-facts.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-orbital-facts"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-orbital-facts"
         },
         {
           "path": "node-library/filters/filter-connectors.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/filters/filter-connectors"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-claim-facts",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-claim-facts",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Facts.h",
         "hash": "866dda6604c03442b44b55917f9bfc4b87b1db8f"
@@ -4985,14 +4985,14 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-unique.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-unique"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-unique"
         },
         {
           "path": "node-library/grammar/biases/bias-quota.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-quota"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-quota"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-count",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-count",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Count.h",
         "hash": "200f823c6c4647e745794f5d7dc1f99d19384a1c"
@@ -5108,10 +5108,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-forbid-pair.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-forbid-pair"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-forbid-pair"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-depends-on",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-depends-on",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_DependsOn.h",
         "hash": "218edb819598d286f254e10bac0f487ad85df68d"
@@ -5218,10 +5218,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-depends-on.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-depends-on"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-depends-on"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-forbid-pair",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-forbid-pair",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_ForbidPair.h",
         "hash": "328cf728292dd3317686f268a1fe2e163c5fb1bd"
@@ -5268,10 +5268,10 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-unique.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-unique"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-unique"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-once",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-once",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Once.h",
         "hash": "8d3a76f1adc10ba918d6f89a80b31cd3dd8c1e14"
@@ -5443,14 +5443,14 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-claim-facts.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-claim-facts"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-claim-facts"
         },
         {
           "path": "node-library/filters/filter-orbitals.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/filters/filter-orbitals"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-orbital-facts",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-orbital-facts",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Facts.h",
         "hash": "866dda6604c03442b44b55917f9bfc4b87b1db8f"
@@ -5574,10 +5574,10 @@
         },
         {
           "path": "node-library/grammar/biases/bias-target-proximity.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-target-proximity"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-target-proximity"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-reach",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-reach",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Reach.h",
         "hash": "924002bd9dae514d350f0100663d89a93f22b5a5"
@@ -5664,14 +5664,14 @@
         },
         {
           "path": "node-library/grammar/biases/bias-spatial.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-spatial"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-spatial"
         },
         {
           "path": "node-library/grammar/rule-settings.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/rule-settings"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-spatial",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-spatial",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Spatial.h",
         "hash": "7eade6bf22d163be22f50376e4b674494fa1b1b3"
@@ -5748,14 +5748,14 @@
         },
         {
           "path": "node-library/grammar/constraints/constraint-once.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-once"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-once"
         },
         {
           "path": "node-library/grammar/constraints/constraint-count.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-count"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-count"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraints/constraint-unique",
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/constraint-settings/constraint-unique",
       "source": {
         "file": "PCGExValencyGrammar/Public/Rules/Constraints/PCGExConstraint_Unique.h",
         "hash": "6002adbf710a4a38ed9287e8c8940124c28079c9"
@@ -9336,7 +9336,7 @@
         },
         {
           "path": "node-library/grammar/biases/bias-affinity.md",
-          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/biases/bias-affinity"
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/grammar/bias-settings/bias-affinity"
         },
         {
           "path": "node-library/solve/README.md",

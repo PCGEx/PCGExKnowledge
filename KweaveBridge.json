@@ -1822,7 +1822,7 @@
           "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/prepare-dynamic-meshes",
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/prepare-dynamic-meshes",
       "source": {
         "file": "KweaveGPU/Private/Elements/DynamicMesh/KweavePrepareDynamicMeshesSettings.h",
         "hash": "68c9ec234745a53883485e61cbdb838fcd7c85ab"

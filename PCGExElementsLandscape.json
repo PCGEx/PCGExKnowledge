@@ -794,7 +794,7 @@
           "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/create-landscape-spline",
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/create-landscape-spline",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExCreateLandscapeSpline.h",
         "hash": "5a96c93824a4e5f66e76bfdf7c6812c60bb8c175"
@@ -900,10 +900,10 @@
         },
         {
           "path": "node-library/landscape/write-landscape-texture-patches.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame",
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExPointsToTextureFrame.h",
         "hash": "7be5ca4a23478aa1ce1e796ea84cfb5a531aecd7"
@@ -1095,10 +1095,10 @@
         },
         {
           "path": "node-library/landscape/write-landscape-texture-patches.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches"
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/read-landscape-layers",
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/read-landscape-layers",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExReadLandscapeLayers.h",
         "hash": "a07dcc3f5a5d581656051b277d8f4044f260fe3c"
@@ -1336,10 +1336,10 @@
         },
         {
           "path": "node-library/landscape/points-to-texture-frame.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/points-to-texture-frame"
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/landscape/write-landscape-texture-patches",
+      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExWriteLandscapeTexturePatches.h",
         "hash": "d782dc19fbf7db887c696b569eb364727e4fa707"
