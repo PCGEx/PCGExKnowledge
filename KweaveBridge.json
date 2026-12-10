@@ -1,6 +1,6 @@
 {
   "plugin": "KweaveBridge",
-  "version": "2.3.0",
+  "version": "2.4.1",
   "aliases": {
     "FKweaveTagFilter": "UKweaveGetMeshPointsSettings",
     "FKweaveTextureAssetSettings": "UKweaveSaveTextureToAssetSettings"
@@ -70,6 +70,25 @@
           "name": "TextureArrayProcessor",
           "display_name": "Texture Array Processor",
           "tooltip": "Kernel executes on each texel-slice in the first input Texture2DArray pin."
+        }
+      ]
+    },
+    "EKweaveMeshDFFilter": {
+      "values": [
+        {
+          "name": "None",
+          "display_name": "None",
+          "tooltip": "Every mesh with a distance field is read."
+        },
+        {
+          "name": "Exclude",
+          "display_name": "Exclude",
+          "tooltip": "Meshes that carry one of the tags are left out."
+        },
+        {
+          "name": "IncludeOnly",
+          "display_name": "Include Only",
+          "tooltip": "Only meshes that carry one of the tags are read."
         }
       ]
     },
@@ -355,10 +374,10 @@
           "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/asset-path-id",
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/asset-path-id",
       "source": {
         "file": "KweaveGPU/Private/Elements/KweaveAssetPathIdSettings.h",
-        "hash": "a47b70f86e661b2794493f941ba9f591ce1b9850"
+        "hash": "8e4443940a77309991ea566457d4d1dc9a80a874"
       }
     },
     "UKweaveCopyPointsSettings": {
@@ -654,6 +673,17 @@
           "default": "true",
           "overridable": true
         },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "tooltip": "Editor only. An actor edit refreshes just the partition cells its bounds overlap, not every cell. A cell whose Bounds input reaches beyond its own bounds then stays stale until it next regenerates.",
+          "default": "false",
+          "semantics": "Off, an actor edited inside one cell's box regenerates every cell of a partitioned graph. On, only the cells that actor's bounds overlap regenerate.",
+          "trap": "The cells are picked by the edited actor's bounds, while a cell can keep a mesh that lies outside its own bounds: by its pivot alone under **Pivot Inside**, or through a **Bounds** input larger than the cell. That cell is not regenerated when the mesh changes.",
+          "interacts_with": [
+            "Inclusion"
+          ]
+        },
         "MeshIdAttributeName": {
           "display": "Mesh Id Attribute Name",
           "type": "FName",
@@ -703,7 +733,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/get-mesh-points",
       "source": {
         "file": "KweaveGPU/Private/Elements/MeshScan/KweaveGetMeshPointsSettings.h",
-        "hash": "27915902608c32f796483d8aba5ee74cac7a61d4"
+        "hash": "65b9acb5418bdb75651b96b788949cdbfd17fa77"
       }
     },
     "UKweaveGetTextureDataSettings": {
@@ -1102,6 +1132,22 @@
           "semantics": "Off, per-mesh distance field functions read each mesh at the resolution the engine has loaded: finer near the views it renders, the coarsest elsewhere. On, the node holds until every mesh distance field in the scene is loaded at its finest resolution, then runs. The wait covers the whole scene, whatever `Mesh DF Bounds Expansion` is set to, and the engine keeps that resolution loaded for every view while the node runs. The wait is bounded: when the finest resolutions do not all fit in the engine's distance field atlas, or have not loaded in time, the node runs on what is loaded and reports a warning.",
           "trap": "In a Shipping build the option has no effect: the node reads what the game's own views have loaded."
         },
+        "MeshDFFilter": {
+          "display": "Mesh DF Filter",
+          "type": "EKweaveMeshDFFilter",
+          "tooltip": "Leaves meshes out of the mesh distance field functions, or keeps only some, by the tags below.",
+          "default": "EKweaveMeshDFFilter::None",
+          "enum": "EKweaveMeshDFFilter",
+          "semantics": "The filter applies to every per-mesh distance field function, on top of `Mesh DF Bounds Expansion`: a mesh it leaves out is read by none of them, as if the level did not hold it. The vanilla Static Mesh Spawner node tags every component it creates with `PCG Generated Component`, so **Exclude** with that tag keeps a PCG graph from reading the meshes an earlier generation spawned. While a filter is on, a mesh that was destroyed and that the engine has not yet dropped from its distance field data is left out as well. So is a mesh whose component the engine has just rebuilt for rendering: it is left out, whatever its tags, until a rendered view has refreshed that data. The global distance field functions are not filtered, and `Mesh DF Full Resolution` still waits for every mesh in the scene."
+        },
+        "MeshDFFilterTags": {
+          "display": "Mesh DF Filter Tags",
+          "type": "TArray<FName>",
+          "tooltip": "A mesh matches when its component, or that component's owner actor, carries any of these tags.",
+          "edit_condition": "MeshDFFilter != EKweaveMeshDFFilter::None",
+          "edit_condition_hides": true,
+          "semantics": "The tags compared are a component's `Component Tags` and its owner actor's `Tags`. A component is kept or left out whole: the instances of one instanced static mesh component cannot be told apart. **Exclude** with an empty list filters nothing. **Include Only** with an empty list, or with tags that no mesh within the node's bounds carries, reads no mesh: every function answers as if the level held none. The node reports nothing then, because a cell of a partitioned PCG graph with no tagged mesh in reach is an ordinary case. A tag added to or removed from an existing actor or component is seen from the next frame, or in a commandlet that advances no frame, once another primitive component has been created."
+        },
         "bEnableFoliageGridCulling": {
           "display": "Enable Foliage Grid Culling",
           "type": "bool",
@@ -1181,6 +1227,11 @@
           "anchor": "InputPins"
         },
         {
+          "style": "info",
+          "text": "With **None** the filter adds no work. With **Exclude** or **Include Only**, the node searches the level's actors and their components for the tags before it runs. Nodes that run in the same frame with the same tags share one search, for as long as no primitive component is created in between. While a partitioned PCG graph generates and its cells spawn components, expect about one search per cell.",
+          "anchor": "MeshDFFilter"
+        },
+        {
           "style": "warning",
           "text": "Landscape layer weights are read through an editor-only path. In a packaged build nothing is captured and the layer functions return zero.",
           "anchor": "LandscapeLayersBoundsExpansion"
@@ -1207,7 +1258,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/hlsl",
       "source": {
         "file": "KweaveGPU/Private/Elements/KweaveGPUSettings.h",
-        "hash": "fef541c3881d8aa26b6ddb94f33dcc0eada3d520"
+        "hash": "df79afced75da73f2d88785a3c15b85d5fc418d7"
       }
     },
     "UKweaveMeshListSettings": {
@@ -1425,10 +1476,10 @@
           "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-list",
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/mesh-list",
       "source": {
         "file": "KweaveGPU/Private/Elements/MeshList/KweaveMeshListSettings.h",
-        "hash": "69de920c66360d47b70b9c5348b3bbd70f34276b"
+        "hash": "ee0438a17ba8eb8b581933d8a767fc714408e51f"
       }
     },
     "UKweaveMeshSamplerSettings": {
@@ -2322,10 +2373,10 @@
           "url": "https://pcgex.gitbook.io/pcgex/kweave/kweave-bridge"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/stamp-data-key",
+      "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/copy-points/stamp-data-key",
       "source": {
         "file": "KweaveGPU/Private/Elements/StampKey/KweaveStampKeySettings.h",
-        "hash": "750bf8b39f9f896ce96a435ac363853990620dc2"
+        "hash": "7e671282cdc39671116834d1df80f7db2fc6f381"
       }
     },
     "UKweaveWriteToNiagaraSettings": {

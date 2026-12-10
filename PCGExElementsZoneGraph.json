@@ -1,6 +1,6 @@
 {
   "plugin": "PCGExElementsZoneGraph",
-  "version": "1.1",
+  "version": "1.3",
   "aliases": {},
   "enums": {
     "EPCGExZGAutoRadiusMode": {
@@ -187,10 +187,66 @@
       "plugin": "PCGExElementsZoneGraph",
       "module": "PCGExElementsZoneGraph",
       "classification": "node",
-      "purpose": "Turns a cluster into Zone Graph data the engine's navigation can use. A cluster already says which points connect; what Zone Graph wants is lanes with direction, profiles and tags, and this is the translation between the two. It is the bridge node of the plugin, and everything else in the book leads to it.",
+      "purpose": "Builds a Zone Graph from a cluster: branching Vtx become polygons, the runs of edges between them become roads, and both land as `UZoneShapeComponent`s on the target actor, already joined. Lane profile, radius, turn radius, roll, tags and connection restrictions are constants or attributes read per Vtx and per edge, so one cluster carries several road profiles and intersection sizes. Roads and polygons can also come back as PCG paths.",
       "situation": "A road, path or corridor network built as a cluster that now has to exist as navigable Zone Graph.",
       "mechanism": {
-        "text": "Every edge becomes a lane and every Vtx becomes a point where lanes meet. `Direction Settings` decide which way each lane runs, which Zone Graph needs and a cluster does not carry: an edge joins two Vtx without preferring an end. The polygon and road settings decide what each lane is made of, and merging can join lanes that continue through a junction so a straight run does not become a chain of stubs."
+        "text": "A Vtx with three or more connections gets a polygon, and so does a binary Vtx that passes **Break Conditions**; a leaf never does. Every run of edges from one polygon or leaf to the next is one road, with a shape point on each Vtx along it. A closed loop attaches both its ends to the polygon it returns to, or is a road with no polygon when it meets none. Roads are oriented across the whole network first, polygons are sized next, and each road then ends on the connection point each of its polygons set out for it. The Vtx and Edges pass through unchanged."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "Vtx",
+            "note": "The Vtx of the clusters to build.",
+            "required": "always"
+          },
+          {
+            "label": "Edges",
+            "note": "Their Edges.",
+            "required": "always"
+          },
+          {
+            "label": "Break Conditions",
+            "note": "Vtx filters. A binary Vtx that passes ends the road running through it and gets a polygon.",
+            "required": "optional"
+          },
+          {
+            "label": "Direction Sorting",
+            "note": "Sorting rules for `Direction Settings`.",
+            "required": "conditional",
+            "condition": "when `Direction Method`, under `Direction Settings`, is **Endpoints Sort**"
+          },
+          {
+            "label": "Flip Conditions",
+            "note": "Edge filters, read while `Enable Flip Filters` is on.",
+            "required": "optional"
+          },
+          {
+            "label": "Merge Conditions",
+            "note": "Vtx filters a polygon must pass to merge, read while merging is on. With none connected, every polygon may merge.",
+            "required": "optional"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Vtx",
+            "note": "Unchanged."
+          },
+          {
+            "label": "Edges",
+            "note": "Unchanged."
+          },
+          {
+            "label": "Polygon Paths",
+            "note": "One closed path per polygon.",
+            "condition": "active while Output Polygon Paths is on"
+          },
+          {
+            "label": "Road Paths",
+            "note": "One path per road, with its tangents.",
+            "condition": "active while Output Road Paths is on"
+          }
+        ],
+        "dynamic": null
       },
       "settings": {
         "DirectionSettings": {
@@ -199,7 +255,10 @@
           "tooltip": "Defines the direction in which points will be ordered to form the final paths.",
           "overridable": true,
           "see": "FPCGExEdgeDirectionSettings",
-          "semantics": "Where each lane's direction comes from, and the setting with no equivalent on the cluster side. A cluster's edges are undirected, so this is doing more than reading a property: it is deciding something the source data never expressed."
+          "semantics": "Only **Sort Direction** reads it, putting each road's two end Vtx through it as if they were the ends of one edge; the default leaves every road in the order it was found in. **Endpoints Sort** adds the **Direction Sorting** pin whatever the orientation mode.",
+          "interacts_with": [
+            "OrientationMode"
+          ]
         },
         "OrientationMode": {
           "display": "Orientation Mode",
@@ -207,7 +266,11 @@
           "tooltip": "How road orientation is determined. Affects lane profile alignment at intersections.",
           "default": "EPCGExZGOrientationMode::TrafficFlow",
           "enum": "EPCGExZGOrientationMode",
-          "semantics": "How a lane's cross-section is turned about its own length, which decides which way is up on sloped or banked runs. It is separate from the lane's direction, so a lane can run the right way and still be rolled the wrong way."
+          "semantics": "Sets which end of each road is its start, across the whole network and before anything is built. The start polygon takes the Primary turn radius and roll, and the lane profile reads from start to end.",
+          "interacts_with": [
+            "DirectionSettings",
+            "PolygonSettings"
+          ]
         },
         "bInvertOrientation": {
           "display": "Invert Orientation",
@@ -229,7 +292,11 @@
           "display": "Enable Flip Filters",
           "type": "bool",
           "tooltip": "Enable the use of filters to define whether a road direction should be flipped or not (reversing the auto-computed direction).",
-          "default": "false"
+          "default": "false",
+          "semantics": "Reverses a road's lane profile, never the road: its direction, start and end stay as orientation set them. A road flips when more than half of its edges pass **Flip Conditions**.",
+          "interacts_with": [
+            "OrientationMode"
+          ]
         },
         "PolygonSettings": {
           "display": "Polygon Settings",
@@ -374,6 +441,11 @@
               "type": "TMap<int32, FPCGExZGConnectionRestrictionFlags>",
               "tooltip": "Maps integer attribute values to connection restriction flags."
             }
+          ],
+          "semantics": "Each connection point sits along the road's own edge at the Vtx, one connection radius out, and the road ends there. A road hands its start polygon `Primary Turn Radius` and `Primary Roll`, read on its first edge, and its end polygon `Secondary Turn Radius` and `Secondary Roll`, read on its last edge; with a Secondary checkbox off, the end reads the Primary setting on that last edge instead. Connection restrictions are read on the same two edges.",
+          "interacts_with": [
+            "OrientationMode",
+            "RoadSettings"
           ]
         },
         "RoadSettings": {
@@ -442,6 +514,10 @@
               "tooltip": "Lane profile override. Read from: Edges (majority vote). Attribute type: FName. Must match a registered lane profile name in ZoneGraph settings.",
               "default": "FName(\"LaneProfile\")"
             }
+          ],
+          "semantics": "The checkbox beside `Endpoint Trim Buffer` is `Trim Road Endpoints`, on by default. On, each end of an open road is cut where the road first gets one connection radius out along its own edge at the polygon, and a point is added on the connection; `Endpoint Trim Buffer` then drops the points within that distance of the added point. Off, an open road's end Vtx are moved out onto their connections. `Road Point Type (Attr)` is read per Vtx, and points added by trimming take `Road Point Type`. The tangent settings show only while `Road Point Type` is **Bezier** or its attribute override is on. A lane profile name that matches no registered profile falls back to `Lane Profile`.",
+          "interacts_with": [
+            "PolygonSettings"
           ]
         },
         "MergeSettings": {
@@ -509,19 +585,26 @@
               "default": "4"
             }
           ],
-          "semantics": "How lanes passing through a junction without branching are joined, while merging is enabled above. Without merging every edge becomes its own lane, which is correct and produces far more lanes than the geometry needs."
+          "semantics": "`Max Face Gap` is on by default at `0`, so with the other guards left off, two polygons only fuse where their facing connection points already touch or overlap. The fused polygon keeps its members' connection points where they were: no radius is recomputed and no road is cut again."
         },
         "bOutputPolygonPaths": {
           "display": "Output Polygon Paths",
           "type": "bool",
           "tooltip": "Output polygon shapes as closed PCG paths.",
-          "default": "false"
+          "default": "false",
+          "semantics": "Each path takes two points per connection, its right then its left corner.",
+          "trap": "The corners sit at the half-width ZoneGraph stores on lane-profile points, so they collapse toward the connection points while `Polygon Point Type` is anything but **Lane Profile**."
         },
         "bOutputRoadPaths": {
           "display": "Output Road Paths",
           "type": "bool",
           "tooltip": "Output road splines as PCG paths with tangent attributes.",
-          "default": "false"
+          "default": "false",
+          "semantics": "Each path runs in its road's direction of travel. Both tangents point along travel at three times the point's Bezier handle length, the form a spline point stores, so a spline built from the path follows the road. Its @Data holds the road's lane profile values under the names **Get Zone Graph Constants** uses, plus `ProfileReversed` and the `StartRadius` and `EndRadius` of its two connections.",
+          "interacts_with": [
+            "ArriveName",
+            "LeaveName"
+          ]
         },
         "ArriveName": {
           "display": "Arrive Name",
@@ -569,25 +652,45 @@
       ],
       "hints": [
         {
-          "anchor": "DirectionSettings",
-          "style": "info",
-          "text": "Lanes are directional and cluster edges are not, so this is where a one-way network is decided. A network meant to run both ways needs that expressed here rather than assumed from the cluster."
+          "anchor": "RoadSettings",
+          "style": "warning",
+          "text": "With trimming on, a road that never gets one connection radius out from the polygon at one of its ends is dropped, with no road path. Every polygon it reaches keeps a connection point for it, left unconnected. Lower the radius there, or space those Vtx further apart."
         }
       ],
       "related": [
         {
-          "path": "working-with-zonegraph/README.md",
-          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph"
+          "path": "working-with-zonegraph/overview.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/overview"
         },
         {
-          "path": "node-library/README.md",
-          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/node-library"
+          "path": "working-with-zonegraph/roads-and-polygons.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/roads-and-polygons"
+        },
+        {
+          "path": "working-with-zonegraph/road-orientation.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/road-orientation"
+        },
+        {
+          "path": "working-with-zonegraph/polygon-radius.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/polygon-radius"
+        },
+        {
+          "path": "working-with-zonegraph/road-endpoints.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/road-endpoints"
+        },
+        {
+          "path": "working-with-zonegraph/connection-properties.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/connection-properties"
+        },
+        {
+          "path": "working-with-zonegraph/path-outputs.md",
+          "url": "https://pcgex.gitbook.io/pcgex/zone-graph/working-with-zonegraph/path-outputs"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/zone-graph/node-library/cluster-to-zone-graph",
       "source": {
         "file": "PCGExElementsZoneGraph/Public/Graph/PCGExClusterToZoneGraph.h",
-        "hash": "41276dd33e9378bc7f4cb39ee8bbb143480381d4"
+        "hash": "a46b02a709e3e684effbd05faf811c7127e09faa"
       }
     },
     "UPCGExGetZoneGraphConstantsSettings": {

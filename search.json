@@ -128,7 +128,13 @@
       "cage",
       "simple",
       "null",
-      "component"
+      "component",
+      "pattern",
+      "spatial",
+      "footprint",
+      "box",
+      "module",
+      "library"
     ],
     "purpose": "Valency data authored as JSON by an assistant: the hosts, the rules Toolset + Valency registers for them, and example documents.",
     "outline": [
@@ -309,14 +315,22 @@
     "name": "Clusters to Landscape Splines",
     "plugin": "PCGExElementsLandscape",
     "kind": "concept",
-    "purpose": "A landscape spline is the landscape's own network tool: control points joined by segments, which raise, lower and paint the terrain under them.",
+    "purpose": "How a PCGEx cluster becomes landscape splines: control points and segments, direction along a road, junction meshes and their sockets, half-widths, and how the result reaches the terrain.",
     "outline": [
       "Vtx become control points, edges become segments",
       "One tangent axis per control point",
+      "Direction",
       "What each Vtx and each edge sets",
+      "Meshes come from collection entries",
+      "Junction meshes",
+      "Half-widths",
+      "Rebuild staging first",
+      "Scaling a junction mesh",
+      "A measured junction only scales under Manual",
       "Spline actors",
       "Reaching the terrain",
       "Baking is one way",
+      "Paths out",
       "What is kept between generations"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/clusters-to-landscape-splines"
@@ -375,7 +389,8 @@
       "A snapshot, queried like a surface",
       "What each point carries",
       "Paint layers handed out, paint layers read",
-      "Same content, same data"
+      "Same content, same data",
+      "The surface a write hands back"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/the-landscape-layers-surface"
   },
@@ -392,6 +407,7 @@
       "World units need a format that can hold them",
       "Masking and falloff",
       "The edit layer the patches go to",
+      "The terrain with the patches in",
       "What is kept between generations"
     ],
     "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/writing-texture-patches"
@@ -1071,6 +1087,7 @@
     "purpose": "Nearly all authoring happens inside one editor mode.",
     "outline": [
       "The Valency Editor Mode",
+      "Entering the mode regenerates what is out of date",
       "The pieces you place",
       "Create can hand the new actor its assets",
       "The tool rail",
@@ -1377,6 +1394,52 @@
     "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/gestures"
   },
   {
+    "id": "working-with-valency/authoring/module-libraries",
+    "name": "Module Libraries",
+    "plugin": "PCGExElementsValency",
+    "kind": "concept",
+    "purpose": "Building modules by hand in an asset instead of a level: what a Module Library holds, when to reach for one, and the editor it is built in.",
+    "outline": [
+      "A list of modules, against one connector set",
+      "When to reach for one",
+      "The editor",
+      "The module list",
+      "Library Settings",
+      "The standalone collection is rewritten by every compile"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries"
+  },
+  {
+    "id": "working-with-valency/authoring/module-libraries/authoring-library-modules",
+    "name": "Authoring Library Modules",
+    "plugin": "PCGExElementsValency",
+    "kind": "concept",
+    "purpose": "What a library module is made of and how it is edited: its parts, the cage tools hosted in Module Settings, and the fields the library adds on top.",
+    "outline": [
+      "Parts",
+      "Connectors, footprint and settings",
+      "Name, Category and Match by asset"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries/authoring-library-modules"
+  },
+  {
+    "id": "working-with-valency/authoring/module-libraries/using-a-library",
+    "name": "Using a Library",
+    "plugin": "PCGExElementsValency",
+    "kind": "concept",
+    "purpose": "A library places nothing by itself.",
+    "outline": [
+      "As a source for Bonding Rules",
+      "The connector sets must be the same",
+      "From a cage",
+      "What usable means",
+      "A cage refuses a library on another connector set",
+      "A duplicated library is a new library",
+      "Spawning"
+    ],
+    "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries/using-a-library"
+  },
+  {
     "id": "working-with-valency/concepts",
     "name": "Concepts",
     "plugin": "PCGExElementsValency",
@@ -1392,7 +1455,7 @@
     "name": "Bonding Rules",
     "plugin": "PCGExElementsValency",
     "kind": "concept",
-    "purpose": "The module library everything generates from, where its contents can come from, and what a module actually is.",
+    "purpose": "The library of modules everything generates from, where its contents can come from, and what a module actually is.",
     "outline": [
       "It is a library",
       "What a module is",
@@ -2081,7 +2144,7 @@
     "name": "Node Index",
     "plugin": "PCGExElementsValency",
     "kind": "concept",
-    "purpose": "Valency adds nineteen nodes and eight asset types.",
+    "purpose": "This page is the lookup table for every node and asset type Valency adds: what each one is, and where in this book it is explained.",
     "outline": [
       "Reading the list",
       "Resolving modules",
@@ -2296,7 +2359,7 @@
       "Forcing a polygon",
       "A forced polygon eats road on both sides",
       "Closed loops",
-      "One breakpoint on a ring changes nothing",
+      "One breakpoint on a ring opens it",
       "Which values come from Vtx, and which from edges",
       "Related"
     ],
@@ -3387,6 +3450,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/selector-base-config"
   },
   {
+    "id": "FPCGExSmartCullingSettings",
+    "name": "Smart Culling",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "shared_struct",
+    "purpose": "Computes each entry's instance cull distances from the size of its staged bounds, on the staged mesh spawners.",
+    "situation": "A staged dataset mixes entries of very different sizes, and typing a cull distance into every entry's descriptor is not viable.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling"
+  },
+  {
     "id": "FPCGExSocketOutputDetails",
     "name": "Socket Output Details",
     "plugin": "PCGExtendedToolkit",
@@ -3494,7 +3567,7 @@
     "classification": "node",
     "purpose": "Computes on the CPU the mesh ID the GPU nodes use, and writes it on every point or attribute set row that names a mesh by its path.",
     "situation": "Points that each name a mesh in a path attribute have to receive what **Mesh Sampler** produced for that same mesh.",
-    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/asset-path-id"
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/asset-path-id"
   },
   {
     "id": "UKweaveCopyPointsSettings",
@@ -3555,7 +3628,7 @@
     "classification": "node",
     "purpose": "Makes several static meshes readable by one GPU node, each picked by its DataIndex.",
     "situation": "One **HLSL** node works on points that each refer to a different mesh, and has to read the right mesh for every point.",
-    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-list"
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/mesh-sampler/mesh-list"
   },
   {
     "id": "UKweaveMeshSamplerSettings",
@@ -3625,7 +3698,7 @@
     "classification": "node",
     "purpose": "Writes a key onto point data on the GPU: one int32 per data, repeated on every point of that data, with no readback.",
     "situation": "A GPU node has produced one point data per mesh with no mesh ID on the points, and those data have to be matched in **Copy Points**.",
-    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/stamp-data-key"
+    "url": "https://pcgex.gitbook.io/pcgex/kweave/node-library/copy-points/stamp-data-key"
   },
   {
     "id": "UKweaveWriteToNiagaraSettings",
@@ -4406,7 +4479,7 @@
     "plugin": "PCGExElementsZoneGraph",
     "kind": "entry",
     "classification": "node",
-    "purpose": "Turns a cluster into Zone Graph data the engine's navigation can use.",
+    "purpose": "Builds a Zone Graph from a cluster: branching Vtx become polygons, the runs of edges between them become roads, and both land as UZoneShapeComponents on the target actor, already joined.",
     "situation": "A road, path or corridor network built as a cluster that now has to exist as navigable Zone Graph.",
     "url": "https://pcgex.gitbook.io/pcgex/zone-graph/node-library/cluster-to-zone-graph"
   },
@@ -4874,6 +4947,17 @@
     "purpose": "Pushes away from a curve drawn through ordered points.",
     "situation": "A route has to be kept clear, or things have to be gathered onto it.",
     "url": "https://pcgex.gitbook.io/pcgex/node-library/tensors/tensors/tensor-path-pole"
+  },
+  {
+    "id": "UPCGExCreateTensorPhysicsFieldSettings",
+    "name": "Tensor : Physics Field",
+    "category": "Tensor",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "provider",
+    "purpose": "Field system actors already describe force or velocity through space for Chaos, with falloffs, noise and the other field nodes their Field System components hold.",
+    "situation": "A field system actor already shapes the physics in a level, and the PCG content placed there should follow the same field.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/tensors/tensors/tensor-physics-field"
   },
   {
     "id": "UPCGExCreateTensorPoleSettings",
@@ -6508,6 +6592,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/transform/path-smooth/moving-average-smoothing"
   },
   {
+    "id": "UPCGExMutateExecutingComponentSettings",
+    "name": "Mutate Executing Component",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Lets a graph carry the setup of the component that runs it.",
+    "situation": "A graph that depends on its component being set to Generate On Demand, flagged editor only, cut off from outside tracking or tagged a certain way, wherever the graph ends up assigned.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/mutate-executing-component"
+  },
+  {
     "id": "UPCGExNearestPointCheckFilterProviderSettings",
     "name": "Filter : Check Nearest",
     "category": "Filter",
@@ -6910,6 +7004,16 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/transform/path-orient/orient-weighted"
   },
   {
+    "id": "UPCGExPackActorDataSettings",
+    "name": "Pack Actor Data",
+    "plugin": "PCGExtendedToolkit",
+    "kind": "entry",
+    "classification": "node",
+    "purpose": "Runs a Blueprint of your own against the actor each point references, and lets it write whatever it reads back onto that point.",
+    "situation": "Points carrying actor references whose interesting values are not plain properties, or are not on the actor itself.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/pack-actor-data"
+  },
+  {
     "id": "UPCGExPackClustersSettings",
     "name": "Cluster : Pack",
     "category": "Cluster",
@@ -7256,12 +7360,12 @@
   {
     "id": "UPCGExPointsToTextureFrameSettings",
     "name": "Points to Texture Frame",
-    "plugin": "PCGExElementsLandscape",
+    "plugin": "PCGExtendedToolkit",
     "kind": "entry",
     "classification": "node",
     "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch.",
     "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
-    "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame"
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/analyze/points-to-texture-frame"
   },
   {
     "id": "UPCGExPreloadResourcesSettings",
@@ -7959,28 +8063,6 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-classic"
   },
   {
-    "id": "UPCGExSelectorClosestMatchFactoryProviderSettings",
-    "name": "Selector : Closest Match",
-    "category": "Selector",
-    "plugin": "PCGExtendedToolkit",
-    "kind": "entry",
-    "classification": "provider",
-    "purpose": "Answers the per-point pick by matching values.",
-    "situation": "Points already carrying the values that should decide their asset, and a collection whose entries declare properties of the same name.",
-    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-closest-match"
-  },
-  {
-    "id": "UPCGExSelectorCurveRemappedFactoryProviderSettings",
-    "name": "Selector : Curve-Remapped Weight",
-    "category": "Selector",
-    "plugin": "PCGExtendedToolkit",
-    "kind": "entry",
-    "classification": "provider",
-    "purpose": "Answers the per-point pick with a gradient.",
-    "situation": "Points carrying one measured value, and a collection whose entries should take over from one another across that value's range.",
-    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-curve-remapped-weight"
-  },
-  {
     "id": "UPCGExSelectorDensityWeightedFactoryProviderSettings",
     "name": "Selector : Density-Weighted",
     "category": "Selector",
@@ -8035,15 +8117,15 @@
     "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/mod-quota"
   },
   {
-    "id": "UPCGExSelectorRangeBasedFactoryProviderSettings",
-    "name": "Selector : Range-Based",
+    "id": "UPCGExSelectorRuleBasedFactoryProviderSettings",
+    "name": "Selector : Rule-Based",
     "category": "Selector",
     "plugin": "PCGExtendedToolkit",
     "kind": "entry",
     "classification": "provider",
-    "purpose": "Answers the per-point pick by containment: each entry declares the band of values it covers, and a point picks among the entries whose bands contain its value.",
-    "situation": "A collection whose entries were authored with the band of values each one covers, and points carrying the value that has to land in one of them.",
-    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-range-based"
+    "purpose": "Answers the per-point pick from the collection's own data: each rule tests one entry property against a value read from the point, and the pick chooses among the entries every rule lets through.",
+    "situation": "A collection whose entries carry properties saying where each one belongs, and points carrying the values those properties are held against.",
+    "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-rule-based"
   },
   {
     "id": "UPCGExSelfPruningSettings",

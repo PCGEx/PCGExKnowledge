@@ -42,6 +42,25 @@
         }
       ]
     },
+    "EPCGExChainOrientationMode": {
+      "values": [
+        {
+          "name": "DirectionSettings",
+          "display_name": "Direction Settings",
+          "tooltip": "Each chain follows the node's Direction settings, read between its two ends."
+        },
+        {
+          "name": "GlobalDirection",
+          "display_name": "Global Direction",
+          "tooltip": "Each chain runs along the direction vector."
+        },
+        {
+          "name": "Flow",
+          "display_name": "Flow",
+          "tooltip": "Chains run from leaves inward and carry on through every junction they reach. Loops no leaf reaches take the direction vector as a hint."
+        }
+      ]
+    },
     "EPCGExInputValueType": {
       "values": [
         {
@@ -53,6 +72,54 @@
           "name": "Attribute",
           "display_name": "Attribute",
           "tooltip": "Read the value from the input data."
+        }
+      ]
+    },
+    "EPCGExJunctionRadiusPolicy": {
+      "values": [
+        {
+          "name": "Replace",
+          "display_name": "Replace",
+          "tooltip": "The computed value replaces the junction's own radius."
+        },
+        {
+          "name": "Min",
+          "display_name": "Use as Min",
+          "tooltip": "radius = max(own, computed). The computed value is a floor."
+        },
+        {
+          "name": "Max",
+          "display_name": "Use as Max",
+          "tooltip": "radius = min(own, computed). The computed value is a ceiling."
+        },
+        {
+          "name": "Offset",
+          "display_name": "Additive",
+          "tooltip": "radius = computed + own. The junction's own radius is a uniform margin."
+        }
+      ]
+    },
+    "EPCGExJunctionRadiusSource": {
+      "values": [
+        {
+          "name": "Manual",
+          "display_name": "Manual",
+          "tooltip": "Every arm takes the junction's own radius."
+        },
+        {
+          "name": "ArmWidth",
+          "display_name": "Arm Width",
+          "tooltip": "Each arm takes its own width."
+        },
+        {
+          "name": "LargestWidth",
+          "display_name": "Largest Width",
+          "tooltip": "Every arm takes the largest width found at the junction."
+        },
+        {
+          "name": "Fit",
+          "display_name": "Fit",
+          "tooltip": "Each arm's radius is fitted to clear the strips of the other arms, from their widths and the angles between them."
         }
       ]
     },
@@ -108,12 +175,40 @@
         }
       ]
     },
+    "EPCGExLandscapeSplineChainWidth": {
+      "values": [
+        {
+          "name": "PerVtx",
+          "display_name": "Per Vtx",
+          "tooltip": "Every vtx keeps its own half-width."
+        },
+        {
+          "name": "Blend",
+          "display_name": "Blend",
+          "tooltip": "Inside a chain with an end whose half-width comes from its mesh or its entry, half-widths blend from one end to the other by distance along the road. A vtx whose entry sets a half-width holds it."
+        }
+      ]
+    },
+    "EPCGExLandscapeSplineDirectionScope": {
+      "values": [
+        {
+          "name": "PerEdge",
+          "display_name": "Per Edge",
+          "tooltip": "Each segment is oriented on its own, from its edge alone."
+        },
+        {
+          "name": "PerChain",
+          "display_name": "Per Chain",
+          "tooltip": "Every segment of a chain runs the same way, so left, right and roll keep their side from one dead end or junction to the next."
+        }
+      ]
+    },
     "EPCGExLandscapeSplineRotationMode": {
       "values": [
         {
           "name": "Auto",
           "display_name": "Auto",
-          "tooltip": "Tangent axis runs through the connected edges: along the single edge at a leaf, bisecting the straightest pair elsewhere."
+          "tooltip": "Tangent axis runs through the connected edges, facing the direction of travel: along the single edge at a leaf, bisecting the straightest pair elsewhere. A control point mesh is turned so its sockets face the edges instead."
         },
         {
           "name": "FromTransform",
@@ -146,50 +241,12 @@
         {
           "name": "EdgeLength",
           "display_name": "Edge Length",
-          "tooltip": "Both tangent lengths equal the edge length times a scale, the engine's own default."
+          "tooltip": "Both tangent lengths equal the segment's length times a scale, the engine's own default. The length runs between the two points the segment attaches to: a socket where it has one, else the vtx."
         },
         {
           "name": "Attribute",
           "display_name": "Attribute",
-          "tooltip": "Tangent lengths are read per edge; a value of zero or less falls back to the edge length."
-        }
-      ]
-    },
-    "EPCGExPointBoundsSource": {
-      "values": [
-        {
-          "name": "ScaledBounds",
-          "display_name": "Scaled Bounds",
-          "tooltip": "Bounds with the point scale applied"
-        },
-        {
-          "name": "DensityBounds",
-          "display_name": "Density Bounds",
-          "tooltip": "Scaled bounds expanded by steepness"
-        },
-        {
-          "name": "Bounds",
-          "display_name": "Bounds",
-          "tooltip": "Raw bounds, unscaled"
-        },
-        {
-          "name": "Center",
-          "display_name": "Center",
-          "tooltip": "A negligible box around the point center (0.002 units)."
-        }
-      ]
-    },
-    "EPCGExTextureFrameAspect": {
-      "values": [
-        {
-          "name": "BestFit",
-          "display_name": "Best Fit",
-          "tooltip": "The frame is the fitted rectangle. Each side gets an element count in proportion to its length, so texels stay close to square."
-        },
-        {
-          "name": "Square",
-          "display_name": "Square (1:1)",
-          "tooltip": "The short side of the fitted rectangle grows around its center to match the long one. Both sides get the same element count."
+          "tooltip": "Tangent lengths are read per edge; a value of zero or less falls back to the segment's length."
         }
       ]
     }
@@ -202,10 +259,17 @@
       "plugin": "PCGExElementsLandscape",
       "module": "PCGExElementsLandscape",
       "classification": "node",
-      "purpose": "Presses a cluster's shape into the terrain. Each cluster becomes a landscape spline network in a spline actor, which the landscape then rasterizes: raising, lowering and painting along it. Width, falloff, paint layer and the raise and lower switches are constants or attributes, read per Vtx for control points and per edge for segments.",
+      "purpose": "Presses a cluster's shape into the terrain. Each cluster becomes a landscape spline network in a spline actor, which the landscape then rasterizes: raising, lowering and painting along it. Half-width, falloff, paint layer and the raise and lower switches are constants or attributes, read per Vtx for control points and per edge for segments. Collection entries staged on the Vtx and Edges add meshes: one on a control point, whose sockets turn it into a junction that roads stop at, and meshes laid along segments. Each road can also come out as a path with its tangents, and each junction as an outline.",
       "situation": "A road, river or path network that already exists as a cluster and should carve and paint the landscape under it.",
       "mechanism": {
-        "text": "Each Vtx becomes one control point and each edge one segment, so the spline has the cluster's connectivity as it is. A control point has a single tangent axis, and every segment attached to it enters along that axis, which is what shapes a junction. Clusters are built into landscape spline actors in the landscape's level. When the clusters and settings lead to the same splines as last generation, the existing actors are kept and the landscape is left alone; otherwise they are removed and rebuilt. The cluster passes through unchanged."
+        "text": "Each Vtx becomes one control point and each edge one segment, with one exception: a control point mesh with sockets is a junction, the roads reaching it stop at their socket, and the road Vtx closer to the junction than that socket get no control point, so one segment covers their edges. A control point has a single tangent axis and every segment attached to it enters along that axis, unless it attaches to a socket, which it leaves along the socket's own heading. Every segment has a start and an end, chosen a chain at a time by default, and left, right and roll are read along that direction. When the clusters, the staged entries and the settings lead to the same splines as last generation, the existing spline actors are kept and the landscape is left alone; otherwise they are removed and rebuilt. The cluster passes through unchanged.",
+        "steps": [
+          "Each Vtx reads its values, then its staged control point entry, whose overrides win field by field.",
+          "A control point mesh with sockets is turned to its edges and each edge takes a socket.",
+          "With Auto Scale Junction Meshes on, junction meshes are scaled, and their sockets move with them.",
+          "Roads are trimmed at the sockets as they now sit.",
+          "With Width Along Chains on Blend, half-widths blend along what is left of each chain."
+        ]
       },
       "pins": {
         "inputs": [
@@ -220,9 +284,20 @@
             "required": "always"
           },
           {
+            "label": "Direction Sorting",
+            "note": "Sorting rules that decide which endpoint of an edge comes first.",
+            "required": "conditional",
+            "condition": "when Direction Method, under Direction, is Endpoints Sort"
+          },
+          {
             "label": "Landscape",
             "note": "Landscape data, or points or attribute sets holding a landscape actor reference. The spline actors register with the first loaded landscape found.",
             "required": "always"
+          },
+          {
+            "label": "Map",
+            "note": "The Collection Map of the staging nodes that picked entries on the Vtx and Edges. Landscape Spline Control Point entries are read on the Vtx data, Landscape Spline Segment entries on the Edges data, and a pick of any other entry type is ignored. Left empty, no pick is read and the splines carry no mesh.",
+            "required": "optional"
           }
         ],
         "outputs": [
@@ -237,6 +312,16 @@
           {
             "label": "Landscape Splines",
             "note": "One landscape spline data per spline actor, tagged like the Vtx data it was built from."
+          },
+          {
+            "label": "Spline Paths",
+            "note": "One path per road: a point on each control point the road keeps, with an arrive and a leave tangent attribute. The form a spline node reads.",
+            "condition": "active when Output Spline Paths is on"
+          },
+          {
+            "label": "Junction Paths",
+            "note": "One closed path per junction whose mesh has at least two sockets in use: the two corners of each road mouth.",
+            "condition": "active when Output Junction Paths is on"
           }
         ],
         "dynamic": null
@@ -257,14 +342,216 @@
           "default": "TEXT(\"ActorReference\")",
           "overridable": true
         },
+        "StagingLayer": {
+          "display": "Staging Layer",
+          "type": "FName",
+          "tooltip": "Staging layer the Map pin's picks are read from: control point entries on the Vtx data, segment entries on the Edges data. None = default layer.",
+          "default": "NAME_None",
+          "overridable": true,
+          "advanced": true
+        },
+        "DirectionScope": {
+          "display": "Direction Scope",
+          "type": "EPCGExLandscapeSplineDirectionScope",
+          "tooltip": "Whether segments pick their start and end vtx one by one or a whole chain at a time. Left, right and roll are seen along that direction.",
+          "default": "EPCGExLandscapeSplineDirectionScope::PerChain",
+          "enum": "EPCGExLandscapeSplineDirectionScope",
+          "overridable": true,
+          "semantics": "Direction decides which end of a segment is its start. `Left Side Falloff Factor`, `Right Side Falloff Factor` and their layer counterparts are sides seen from start to end, `Roll` lowers the right side seen the same way, and `Start Tangent Length` and `End Tangent Length` name the same two ends. A chain is the run of edges from one dead end or junction to the next, and the tooltips call the spline built along it a road. In Per Edge two neighbouring segments of a chain can run opposite ways, and left and right then swap sides from one to the next.",
+          "interacts_with": [
+            "ChainOrientation",
+            "DirectionSettings",
+            "Roll",
+            "LeftSideFalloffFactor",
+            "RightSideFalloffFactor"
+          ]
+        },
+        "ChainOrientation": {
+          "display": "Chain Orientation",
+          "type": "FPCGExChainOrientationDetails",
+          "tooltip": "How each chain picks its direction of travel.",
+          "overridable": true,
+          "edit_condition": "DirectionScope == EPCGExLandscapeSplineDirectionScope::PerChain",
+          "edit_condition_hides": true,
+          "fields": [
+            {
+              "name": "Mode",
+              "display": "Mode",
+              "type": "EPCGExChainOrientationMode",
+              "tooltip": "How each chain's direction of travel is chosen.",
+              "default": "EPCGExChainOrientationMode::Flow",
+              "enum": "EPCGExChainOrientationMode"
+            },
+            {
+              "name": "Direction",
+              "display": "Direction",
+              "type": "FVector",
+              "tooltip": "Vector chains run along in Global Direction; in Flow, the hint for loops no leaf reaches.",
+              "default": "FVector::ForwardVector"
+            },
+            {
+              "name": "bInvert",
+              "display": "Invert",
+              "type": "bool",
+              "tooltip": "Flip every chain.",
+              "default": "false"
+            }
+          ],
+          "semantics": "Flow starts from the dead ends: a chain with one dead end runs from it inward, and from every junction reached that way the chains not yet oriented run away from it. A chain between two dead ends has no inward side and keeps the order it was found in. What no dead end reaches, a ring of roads for instance, takes `Direction` as a hint for its first chain and carries on from there. Global Direction runs every chain along `Direction`. Direction Settings hands each chain to the node's `Direction` settings, read between the chain's two ends, and then neither `Direction` nor `Invert` is shown.",
+          "interacts_with": [
+            "DirectionScope",
+            "DirectionSettings"
+          ]
+        },
+        "DirectionSettings": {
+          "display": "Direction",
+          "type": "FPCGExEdgeDirectionSettings",
+          "tooltip": "Orients each edge in Per Edge scope; in Per Chain scope, each chain whose orientation mode is Direction Settings.",
+          "overridable": true,
+          "see": "FPCGExEdgeDirectionSettings",
+          "semantics": "The default, Endpoints Order with Smallest to Greatest, keeps the order each edge stores its two endpoints in. Endpoints Sort adds the **Direction Sorting** input pin for its sorting rules.",
+          "interacts_with": [
+            "DirectionScope",
+            "ChainOrientation"
+          ]
+        },
+        "bTrimAtJunctions": {
+          "display": "Trim at Junctions",
+          "type": "bool",
+          "tooltip": "Drop the vtx of a road that sit inside a junction: closer to it, in a straight line, than the socket the road attaches to.",
+          "default": "true",
+          "overridable": true,
+          "semantics": "A segment attached to a socket starts at the socket, not at the Vtx. Trimming drops the Vtx of the road until the road is as far from the junction as that socket sits, and one segment then runs from the socket to the first Vtx kept. That segment reads its per-edge values, its staged segment entry and its seed from the edge that crosses the socket's distance. It applies wherever a road ends on a socket: at a junction, on a loop that leaves a junction and comes back to it, and at a dead end whose mesh has a socket. An end with no socket runs to its Vtx. A road that never gets as far from the junction as its socket loses every Vtx between its two ends and becomes one segment.",
+          "trap": "Off, every Vtx keeps its control point while segments still attach to sockets. A Vtx that sits between a junction and its socket is then reached by a segment that runs from the socket back toward the junction.",
+          "interacts_with": [
+            "JunctionTrimBuffer",
+            "bAutoScaleJunctionMeshes"
+          ]
+        },
+        "JunctionTrimBuffer": {
+          "display": "Junction Trim Buffer",
+          "type": "double",
+          "tooltip": "Once trimmed, also drop the road vtx closer than this to the point the road was cut at.",
+          "default": "0",
+          "overridable": true,
+          "edit_condition": "bTrimAtJunctions",
+          "edit_condition_hides": true,
+          "semantics": "In world units. The two ends of a road keep their control point whatever the buffer."
+        },
+        "bAutoScaleJunctionMeshes": {
+          "display": "Auto Scale Junction Meshes",
+          "type": "bool",
+          "tooltip": "Scale each junction's control point mesh so its sockets sit as far out as a computed radius asks, instead of where the mesh puts them.",
+          "default": "false",
+          "overridable": true,
+          "semantics": "Each road of a junction gets a radius from `Junction Radius`, and the mesh is scaled uniformly until the socket that needs it most sits that far out: every socket in use then reaches at least its road's radius. Trimming reads the scaled sockets. Left as authored: a junction with no mesh, a mesh with no socket in use, a socket sitting on the mesh origin, a radius of zero, and a dead end, which is not a junction.",
+          "trap": "With `Width from Mesh` on and `Junction Radius` on its default Fit source, turning this on changes nothing at a junction whose half-width was measured on its mesh. Only the Manual source scales such a junction.",
+          "interacts_with": [
+            "JunctionRadius",
+            "JunctionManualRadius",
+            "bAutoScaleCanShrink",
+            "bWidthFromMesh"
+          ]
+        },
+        "bAutoScaleCanShrink": {
+          "display": "Can Shrink",
+          "type": "bool",
+          "tooltip": "Let a mesh shrink when its sockets sit further out than the radius asks. Off, a mesh only ever grows.",
+          "default": "true",
+          "overridable": true,
+          "edit_condition": "bAutoScaleJunctionMeshes",
+          "edit_condition_hides": true
+        },
+        "JunctionRadius": {
+          "display": "Junction Radius",
+          "type": "FPCGExJunctionRadiusDetails",
+          "tooltip": "How that radius is computed. A junction whose width is read from its mesh is only scaled by the Manual source: the others read that width.",
+          "overridable": true,
+          "edit_condition": "bAutoScaleJunctionMeshes",
+          "edit_condition_hides": true,
+          "fields": [
+            {
+              "name": "Source",
+              "display": "Source",
+              "type": "EPCGExJunctionRadiusSource",
+              "tooltip": "Where each arm's radius comes from.",
+              "default": "EPCGExJunctionRadiusSource::Fit",
+              "enum": "EPCGExJunctionRadiusSource"
+            },
+            {
+              "name": "Policy",
+              "display": "Policy",
+              "type": "EPCGExJunctionRadiusPolicy",
+              "tooltip": "How the computed value combines with the junction's own radius.",
+              "default": "EPCGExJunctionRadiusPolicy::Replace",
+              "enum": "EPCGExJunctionRadiusPolicy"
+            },
+            {
+              "name": "Fit",
+              "display": "Fit",
+              "type": "FPCGExJunctionFitDetails",
+              "tooltip": "Fit parameters."
+            }
+          ],
+          "semantics": "`Source` picks how a road's radius is computed. Manual takes `Junction Manual Radius` as it is. Arm Width and Largest Width take the junction's half-width; a junction is one control point with one half-width, so here both give the same value. Fit works the radius out from that half-width and the angles between the roads. This node sets its `Target` to Edges, far enough out that two neighbouring roads no longer overlap; Centerline only asks that no road reaches into another's centerline. Under `Fit`, `Clamp` caps a fitted radius at a multiple of the half-width, 4 by default, which is what stops an acute angle from asking for a very large one, and `Fallback` (Smallest Width by default) is the radius of a road no other road constrains, as when all of them run parallel. `Policy` combines the computed value with `Junction Manual Radius`: Replace ignores the manual radius, Use as Min keeps the larger of the two, Use as Max the smaller, Additive adds them. `Policy` is not shown for the Manual source.",
+          "trap": "Arm Width, Largest Width and Fit all read the junction's half-width. When that half-width was itself measured on the mesh it grows with the mesh, no scale satisfies both, and the junction is skipped. Manual scales it, and multiplies its measured half-width by the same factor.",
+          "interacts_with": [
+            "bAutoScaleJunctionMeshes",
+            "JunctionManualRadius",
+            "bWidthFromMesh"
+          ]
+        },
+        "JunctionManualRadius": {
+          "display": "Junction Manual Radius",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "The junction's own radius: what the Manual source uses, and what a policy combines the computed value with.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"JunctionRadius\"), 1000.f)",
+          "overridable": true,
+          "edit_condition": "bAutoScaleJunctionMeshes",
+          "edit_condition_hides": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
         "RotationMode": {
           "display": "Rotation Mode",
           "type": "EPCGExLandscapeSplineRotationMode",
-          "tooltip": "Where each control point's tangent axis comes from. Every segment meeting at a vtx enters along that one axis.",
+          "tooltip": "Where each control point's tangent axis comes from. Segments enter along it, or along their socket on a control point mesh.",
           "default": "EPCGExLandscapeSplineRotationMode::Auto",
           "enum": "EPCGExLandscapeSplineRotationMode",
           "overridable": true,
-          "semantics": "Under Auto a junction's axis runs through the two edges closest to forming a straight line, and the remaining branches bend to enter along it. From Transform hands that choice to the Vtx rotation, which upstream nodes can set per junction."
+          "semantics": "Under Auto a junction's axis runs through the two edges closest to forming a straight line, and the remaining branches bend to enter along it. The axis is turned to face the direction of travel, which is what gives `Roll` its side. A control point mesh with sockets replaces that choice: the mesh is turned about world up, with no pitch, until its sockets line up with the edges, and each segment leaves along its own socket. Where trimming dropped Vtx, the first Vtx kept aims its axis at the point its segment now reaches. From Transform hands the choice to the Vtx rotation, which upstream nodes can set per junction; a mesh then takes the pitch and yaw of the chosen axis, and nothing is re-aimed after trimming.",
+          "interacts_with": [
+            "RotationAxis",
+            "Roll",
+            "bTrimAtJunctions"
+          ]
         },
         "RotationAxis": {
           "display": "Rotation Axis",
@@ -275,6 +562,46 @@
           "overridable": true,
           "edit_condition": "RotationMode == EPCGExLandscapeSplineRotationMode::FromTransform",
           "edit_condition_hides": true
+        },
+        "Roll": {
+          "display": "Roll",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Roll around the tangent axis, in degrees. Positive lowers the right side, seen along the direction of travel. Banks the terrain and the meshes.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"$Rotation.Roll\"), 0.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ],
+          "semantics": "Applied in both rotation modes. Its side follows the direction of travel, so `Direction Scope` decides whether a road banks the same way along its whole length. The default attribute is the roll of the Vtx rotation.",
+          "interacts_with": [
+            "DirectionScope"
+          ]
         },
         "Width": {
           "display": "Width",
@@ -310,6 +637,38 @@
               "type": "float",
               "default": "0"
             }
+          ],
+          "semantics": "The last source a control point's half-width falls back to. An entry's `Half-Width` override, a half-width measured on the mesh and a blend along the chain each replace it, in that order of precedence.",
+          "interacts_with": [
+            "bWidthFromMesh",
+            "ChainWidth"
+          ]
+        },
+        "bWidthFromMesh": {
+          "display": "Width from Mesh",
+          "type": "bool",
+          "tooltip": "Read the half-width of a control point from its mesh, measured at the sockets its roads attach to. A mesh with no socket gives none.",
+          "default": "true",
+          "overridable": true,
+          "semantics": "A control point has one half-width, so the widest of the sockets in use is taken, once the mesh is placed: the entry's `Mesh Scale` and the Vtx scale stretch it. The measure is the `Section` each socket of a Landscape Spline Control Point entry carries, taken when the collection's staging is rebuilt: the bounds of the mesh's cross-section at the socket, of which the node reads the further side across. A socket with no measure gives no half-width, and the entry's `Half-Width` override wins over any measure.",
+          "trap": "A collection whose staging was built before sockets carried a `Section` has no measure until Rebuild Staging runs on it; until then its control points keep the `Width` setting. A Nanite mesh is measured on its fallback mesh.",
+          "interacts_with": [
+            "Width",
+            "ChainWidth",
+            "bAutoScaleJunctionMeshes"
+          ]
+        },
+        "ChainWidth": {
+          "display": "Width Along Chains",
+          "type": "EPCGExLandscapeSplineChainWidth",
+          "tooltip": "How half-widths are set between the two ends of a chain.",
+          "default": "EPCGExLandscapeSplineChainWidth::Blend",
+          "enum": "EPCGExLandscapeSplineChainWidth",
+          "overridable": true,
+          "semantics": "Blend acts on a chain with at least one end whose half-width holds: one measured on its mesh, or set by its entry. The Vtx between the two ends then take a half-width interpolated by distance along the road, from one end's value to the other's, whichever source the second end has. A Vtx inside the chain whose entry sets `Half-Width` holds it, and the blend runs on each side of it. A chain with neither end held keeps the `Width` of each Vtx, and so does a loop that meets no junction. Trimmed Vtx take no part, and distances run between the points the segments attach to. The engine then eases each segment from the half-width of its start control point to that of its end, level at both, so the width along a blended road moves in eased steps from control point to control point, where a straight ramp would have a constant slope.",
+          "interacts_with": [
+            "Width",
+            "bWidthFromMesh"
           ]
         },
         "SideFalloff": {
@@ -317,6 +676,155 @@
           "type": "FPCGExInputShorthandSelectorFloat",
           "tooltip": "Distance over which the spline blends into the surrounding terrain on each side.",
           "default": "FPCGExInputShorthandSelectorFloat(FName(\"SideFalloff\"), 1000.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "LeftSideFalloffFactor": {
+          "display": "Left Side Falloff Factor",
+          "type": "FPCGExInputShorthandSelectorFloat01",
+          "tooltip": "Share of the side falloff kept on the left of the spline, seen along each segment from its start to its end.",
+          "default": "FPCGExInputShorthandSelectorFloat01(FName(\"LeftSideFalloffFactor\"), 1.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ],
+          "semantics": "Left and right are the two sides of a segment seen from its start to its end, so `Direction Scope` decides whether a side stays the same along a road. The same holds for the three factors below.",
+          "interacts_with": [
+            "DirectionScope",
+            "SideFalloff"
+          ]
+        },
+        "RightSideFalloffFactor": {
+          "display": "Right Side Falloff Factor",
+          "type": "FPCGExInputShorthandSelectorFloat01",
+          "tooltip": "Share of the side falloff kept on the right of the spline.",
+          "default": "FPCGExInputShorthandSelectorFloat01(FName(\"RightSideFalloffFactor\"), 1.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "LeftSideLayerFalloffFactor": {
+          "display": "Left Side Layer Falloff Factor",
+          "type": "FPCGExInputShorthandSelectorFloat01",
+          "tooltip": "Share of the side falloff the paint layer blends over on the left of the spline.",
+          "default": "FPCGExInputShorthandSelectorFloat01(FName(\"LeftSideLayerFalloffFactor\"), 0.5f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
+        "RightSideLayerFalloffFactor": {
+          "display": "Right Side Layer Falloff Factor",
+          "type": "FPCGExInputShorthandSelectorFloat01",
+          "tooltip": "Share of the side falloff the paint layer blends over on the right of the spline.",
+          "default": "FPCGExInputShorthandSelectorFloat01(FName(\"RightSideLayerFalloffFactor\"), 0.5f)",
           "overridable": true,
           "fields": [
             {
@@ -529,6 +1037,42 @@
             }
           ]
         },
+        "MeshVerticalOffset": {
+          "display": "Mesh Vertical Offset",
+          "type": "FPCGExInputShorthandSelectorFloat",
+          "tooltip": "Vertical offset of the meshes laid along the segments, blended between each segment's two vtx.",
+          "default": "FPCGExInputShorthandSelectorFloat(FName(\"MeshVerticalOffset\"), 0.f)",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Input",
+              "display": "Input",
+              "type": "EPCGExInputValueType",
+              "tooltip": "Whether to use the constant value or read from an attribute.",
+              "default": "EPCGExInputValueType::Constant",
+              "enum": "EPCGExInputValueType"
+            },
+            {
+              "name": "bCleanupAttribute",
+              "display": "Cleanup Attribute",
+              "type": "bool",
+              "tooltip": "Allow this attribute to be registered as consumable, i.e. deleted from the consuming node's outputs when its 'Cleanup Consumable Attributes' toggle is enabled. Disable to always preserve the attribute.",
+              "default": "true"
+            },
+            {
+              "name": "Attribute",
+              "display": "Attribute",
+              "type": "FPCGAttributePropertyInputSelector",
+              "tooltip": "Attribute or property selector to read from when Input is set to Attribute."
+            },
+            {
+              "name": "Constant",
+              "display": "Constant",
+              "type": "float",
+              "default": "0"
+            }
+          ]
+        },
         "TangentLengthMode": {
           "display": "Tangent Length Mode",
           "type": "EPCGExLandscapeSplineTangentLengthMode",
@@ -536,21 +1080,26 @@
           "default": "EPCGExLandscapeSplineTangentLengthMode::EdgeLength",
           "enum": "EPCGExLandscapeSplineTangentLengthMode",
           "overridable": true,
-          "semantics": "Tangent lengths are read from edges, never from Vtx. Start and end follow the edge's own start and end Vtx."
+          "semantics": "Tangent lengths are read from edges, never from Vtx. Start and end are the segment's own, as `Direction Scope` sets them. A segment that covers several edges after trimming reads the edge that crosses the socket's distance.",
+          "interacts_with": [
+            "DirectionScope",
+            "bTrimAtJunctions"
+          ]
         },
         "TangentLengthScale": {
           "display": "Tangent Length Scale",
           "type": "double",
-          "tooltip": "Multiplier applied to the edge length.",
+          "tooltip": "Multiplier applied to the segment's length.",
           "default": "1",
           "overridable": true,
           "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::EdgeLength",
-          "edit_condition_hides": true
+          "edit_condition_hides": true,
+          "semantics": "The length it multiplies is the distance between the two points the segment attaches to: a socket where the segment has one, the Vtx otherwise."
         },
         "StartTangentLength": {
           "display": "Start Tangent Length",
           "type": "FPCGExInputShorthandSelectorFloat",
-          "tooltip": "Tangent length at the edge's start vtx.",
+          "tooltip": "Tangent length where the segment starts, read on the edge the segment takes its settings from.",
           "default": "FPCGExInputShorthandSelectorFloat(FName(\"StartTangentLength\"), 0.f)",
           "overridable": true,
           "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::Attribute",
@@ -588,7 +1137,7 @@
         "EndTangentLength": {
           "display": "End Tangent Length",
           "type": "FPCGExInputShorthandSelectorFloat",
-          "tooltip": "Tangent length at the edge's end vtx.",
+          "tooltip": "Tangent length where the segment ends, read on the edge the segment takes its settings from.",
           "default": "FPCGExInputShorthandSelectorFloat(FName(\"EndTangentLength\"), 0.f)",
           "overridable": true,
           "edit_condition": "TangentLengthMode == EPCGExLandscapeSplineTangentLengthMode::Attribute",
@@ -754,6 +1303,43 @@
           "semantics": "Only consulted when the landscape has no Splines edit layer.",
           "trap": "Bake Into Editing Layer is destructive and repeats: every generation that rebuilds the splines rasterizes again into the current editing layer, on top of the previous result, and a baked deformation has no layer of its own for a read to leave out."
         },
+        "bOutputSplinePaths": {
+          "display": "Output Spline Paths",
+          "type": "bool",
+          "tooltip": "Output each road as a path: its control points from one dead end or junction to the next, with their tangents as attributes.",
+          "default": "false",
+          "semantics": "Activates the **Spline Paths** pin. A path follows one road in its direction of travel, and an end that attaches to a socket sits on the socket. Each point faces the way the road leaves it and carries its control point's roll. A loop that meets no junction comes out as a closed path. The paths are written again every generation, including one that keeps the spline actors.",
+          "interacts_with": [
+            "ArriveName",
+            "LeaveName"
+          ]
+        },
+        "ArriveName": {
+          "display": "Arrive Name",
+          "type": "FName",
+          "tooltip": "Name of the 'FVector' attribute the incoming tangent is written to on each spline path point.",
+          "default": "\"ArriveTangent\"",
+          "overridable": true,
+          "edit_condition": "bOutputSplinePaths",
+          "edit_condition_hides": true,
+          "semantics": "Arrive and leave both point along the direction of travel, each as long as the tangent length of its own segment end, which is how a spline point stores its tangents. The default names are the ones the toolkit's tangent nodes write, so the paths can go straight into a spline node that reads tangents from attributes, [Create Spline](https://pcgex.gitbook.io/pcgex/node-library/paths/output/create-spline) for one."
+        },
+        "LeaveName": {
+          "display": "Leave Name",
+          "type": "FName",
+          "tooltip": "Name of the 'FVector' attribute the outgoing tangent is written to on each spline path point.",
+          "default": "\"LeaveTangent\"",
+          "overridable": true,
+          "edit_condition": "bOutputSplinePaths",
+          "edit_condition_hides": true
+        },
+        "bOutputJunctionPaths": {
+          "display": "Output Junction Paths",
+          "type": "bool",
+          "tooltip": "Output the outline of each junction whose mesh has sockets as a closed path: the two corners of every road mouth.",
+          "default": "false",
+          "semantics": "Activates the **Junction Paths** pin. Each socket in use is one road mouth, as wide as the control point's half-width on each side of the socket, and gives the outline its two corners, mouth after mouth in the order the roads run around the junction. Roads that share a socket share its mouth."
+        },
         "PostProcessFunctionNames": {
           "display": "Post Process Function Names",
           "type": "TArray<FName>",
@@ -771,7 +1357,7 @@
         {
           "anchor": "whats_it_for",
           "style": "success",
-          "text": "If you have used [Cluster to Zone Graph](https://pcgex.gitbook.io/pcgex/zone-graph/node-library/cluster-to-zone-graph), you know this node: it is close to a one-to-one port and is driven the same way. Vtx and Edges go in and come back out unchanged, values are constants or attributes read per Vtx and per edge, and what the node built is kept from one generation to the next. What differs is the target: Zone Graph turns junctions into polygons and the chains between them into roads, where a landscape spline keeps one control point per Vtx and one segment per edge."
+          "text": "If you have used [Cluster to Zone Graph](https://pcgex.gitbook.io/pcgex/zone-graph/node-library/cluster-to-zone-graph), you know this node: it is close to a one-to-one port and is driven the same way. Vtx and Edges go in and come back out unchanged, values are constants or attributes read per Vtx and per edge, chains are oriented and stopped at junctions, and what the node built is kept from one generation to the next. What differs is the target: Zone Graph turns junctions into polygons and the chains between them into roads, where a landscape spline keeps a control point on every Vtx a junction mesh does not cover and joins them with segments."
         },
         {
           "anchor": "whats_it_for",
@@ -782,6 +1368,11 @@
           "anchor": "mechanism",
           "style": "warning",
           "text": "Applied splines change the merged landscape. A graph that also reads the landscape leaves the `Splines` edit layer out of its **Read Landscape Layers** selection, or it samples its own output."
+        },
+        {
+          "anchor": "pins",
+          "style": "info",
+          "text": "A junction mesh is a Landscape Spline Control Point entry whose mesh has sockets: one socket per road, each with its +X pointing outward, each away from the mesh origin. The entry is staged on the junction's Vtx by a staging node upstream, and the node reads it through the **Map** pin."
         }
       ],
       "related": [
@@ -797,116 +1388,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/create-landscape-spline",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExCreateLandscapeSpline.h",
-        "hash": "5a96c93824a4e5f66e76bfdf7c6812c60bb8c175"
-      }
-    },
-    "UPCGExPointsToTextureFrameSettings": {
-      "id": "UPCGExPointsToTextureFrameSettings",
-      "name": "Points to Texture Frame",
-      "plugin": "PCGExElementsLandscape",
-      "module": "PCGExElementsLandscape",
-      "classification": "node",
-      "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch. A texture generator has to be told its transform and its element count per side; this node derives both from the points, so the texture is laid over them as tightly as their shape allows and its texels are spent where the data is. Several inputs are fitted together, as one frame.",
-      "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
-      "mechanism": {
-        "text": "One execution reads every point on the input and outputs single-row attribute sets, one value each. The rectangle is fitted in the XY plane and turned to the points, keeping the orientation closest to world X; its size then comes from the point bounds along those axes, plus Bounds Expansion. The transform holds the rectangle's center, its yaw, and half its size as scale, which is how PCG texture data maps a texture onto the world. No points, or a rectangle left with no area, outputs nothing."
-      },
-      "off_label": [
-        {
-          "claim": "The frame is an oriented bounding rectangle like any other: TextureTransform can drive anything that takes a transform to place or size something over a set of points.",
-          "grounded_in": "PCGExPointsToTextureFrame::StageValue writes the transform as a plain single-row attribute set, and nothing ties it to a texture consumer."
-        }
-      ],
-      "pins": {
-        "inputs": [
-          {
-            "label": "In",
-            "note": "Points to frame. Every input lands in the same single frame.",
-            "required": "always"
-          }
-        ],
-        "outputs": [
-          {
-            "label": "NumElementsX",
-            "note": "Attribute set holding one integer, in an attribute named after the pin: the element count along the frame's X axis."
-          },
-          {
-            "label": "NumElementsY",
-            "note": "The same, along the frame's Y axis."
-          },
-          {
-            "label": "TextureTransform",
-            "note": "Attribute set holding one transform: the frame's center, its yaw, and half its size as scale."
-          }
-        ],
-        "dynamic": null
-      },
-      "settings": {
-        "BoundsSource": {
-          "display": "Bounds Source",
-          "type": "EPCGExPointBoundsSource",
-          "tooltip": "Point bounds the frame has to contain. The orientation of the frame is fitted on point positions alone.",
-          "default": "EPCGExPointBoundsSource::ScaledBounds",
-          "enum": "EPCGExPointBoundsSource",
-          "overridable": true
-        },
-        "BoundsExpansion": {
-          "display": "Bounds Expansion",
-          "type": "FVector2D",
-          "tooltip": "World units added to each side of the fitted rectangle, along its own axes. Negative values inset.",
-          "default": "FVector2D::ZeroVector",
-          "overridable": true
-        },
-        "Aspect": {
-          "display": "Aspect",
-          "type": "EPCGExTextureFrameAspect",
-          "tooltip": "Shape of the frame, and how the element counts are shared between its sides.",
-          "default": "EPCGExTextureFrameAspect::BestFit",
-          "enum": "EPCGExTextureFrameAspect",
-          "overridable": true,
-          "semantics": "Without `Desired Texel Size`, Best Fit changes the element counts and leaves the frame alone, and Square changes the frame and leaves the counts alone. With it, each side's count comes from the texel size, and the frame, squared first under Square, grows around its center to whole texels."
-        },
-        "MaxElements": {
-          "display": "Max Elements",
-          "type": "int32",
-          "tooltip": "Element count of the frame's longest side; with Desired Texel Size, the most a side can get.",
-          "default": "512",
-          "overridable": true,
-          "semantics": "A texture patch has the resolution of the texture it is written from, so this is also the resolution of the landscape edit along the frame's long side, or the most it can reach while `Desired Texel Size` is on."
-        },
-        "DesiredTexelSize": {
-          "display": "Desired Texel Size",
-          "type": "double",
-          "tooltip": "When enabled, the world size of a texel: each side gets the count it needs and the frame grows to whole texels. Texels get coarser when the long side would need more than Max Elements.",
-          "default": "50",
-          "overridable": true,
-          "edit_condition": "bDesiredTexels"
-        }
-      },
-      "inherits": [
-        "UPCGExSettings"
-      ],
-      "hints": [
-        {
-          "anchor": "pins",
-          "style": "warning",
-          "text": "The outputs are named after the texture generator overrides they feed, on the stock Custom HLSL node and on Kweave's [HLSL](https://pcgex.gitbook.io/pcgex/kweave/node-library/hlsl) node alike: `Num Elements X`, `Num Elements Y` and `Texture Transform`. The generator ignores a wired `Texture Transform` while its `Override Texture Transform` is off, and lays the texture over the bounds the graph executes in."
-        }
-      ],
-      "related": [
-        {
-          "path": "working-with-landscape/frames-and-placements.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements"
-        },
-        {
-          "path": "node-library/landscape/write-landscape-texture-patches.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches"
-        }
-      ],
-      "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame",
-      "source": {
-        "file": "PCGExElementsLandscape/Public/Elements/PCGExPointsToTextureFrame.h",
-        "hash": "7be5ca4a23478aa1ce1e796ea84cfb5a531aecd7"
+        "hash": "66bcf1b1e36ab469adadec8d4206c105857178da"
       }
     },
     "UPCGExReadLandscapeLayersSettings": {
@@ -994,6 +1476,17 @@
           "tooltip": "Read every loaded landscape component. When off, reads the combined bounds of the Bounds inputs, or the executing component's bounds when nothing is connected.",
           "default": "false",
           "semantics": "Removes the Bounds pin. The read then grows with the loaded landscape, and a partial selection renders all of it."
+        },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "tooltip": "Editor only. A landscape edit refreshes just the partition cells the edited proxy overlaps, not every cell. A cell that reads beyond its own bounds then stays stale until it next regenerates.",
+          "default": "false",
+          "semantics": "A landscape edit is reported for the whole landscape actor or streaming proxy it touched, so the cells refreshed are the ones that actor's bounds overlap, whatever the size of the edit. On a landscape made of a single actor that is every cell; the limit pays off on one split into streaming proxies.",
+          "trap": "The limit holds only while every node of the graph that tracks the landscape asks for it. And with `Unbounded` on, or a **Bounds** input reaching past the cell, the surface covers terrain the cell is not refreshed for.",
+          "interacts_with": [
+            "bUnbounded"
+          ]
         },
         "bReadPaintLayers": {
           "display": "Read Paint Layers",
@@ -1101,7 +1594,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/read-landscape-layers",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExReadLandscapeLayers.h",
-        "hash": "a07dcc3f5a5d581656051b277d8f4044f260fe3c"
+        "hash": "86c8284dcbe331d1cfac88bbc59de21dffcad8e6"
       }
     },
     "UPCGExWriteLandscapeTexturePatchesSettings": {
@@ -1116,10 +1609,10 @@
         "FPCGExLandscapeWeightPatchDetails",
         "FPCGExLandscapeVisibilityPatchDetails"
       ],
-      "purpose": "Turns textures a graph holds in memory into landscape edits. Each input pin reads one channel of its textures and writes it to one target: the height, a paint layer, or the visibility layer that cuts holes. The texels are copied on the GPU into texture patches the node creates in a patch edit layer, with no texture asset saved along the way, and a patch lands on its texture's own transform or on a placement point.",
+      "purpose": "Turns textures a graph holds in memory into landscape edits. Each input pin reads one channel of its textures and writes it to one target: the height, a paint layer, or the visibility layer that cuts holes. The texels are copied on the GPU into texture patches the node creates in a patch edit layer, with no texture asset saved along the way, and a patch lands on its texture's own transform or on a placement point. On request it also hands back the result: a surface of the landscape with those patches merged in.",
       "situation": "A graph that generates or processes textures and needs them applied to the terrain as patches it can regenerate.",
       "mechanism": {
-        "text": "Every texture written becomes, or joins, a texture patch component on the target actor, bound to the patch edit layer. A patch has one frame, one resolution and at most one texture per target. Without placements, textures that share a frame and a resolution are grouped into one patch; with placements, each point supplies a frame and the textures are stamped on it. The node runs on every generation and rewrites the components it made last time in place. Its dependency output orders downstream nodes after the patches exist, not after the landscape has merged them."
+        "text": "Every texture written becomes, or joins, a texture patch component on the target actor, bound to the patch edit layer. A patch has one frame, one resolution and at most one texture per target. Without placements, textures that share a frame and a resolution are grouped into one patch; with placements, each point supplies a frame and the textures are stamped on it. The node runs on every generation and rewrites the components it made last time in place. Its dependency output orders downstream nodes after the patches exist, not after the landscape has merged them; the Surface output is the one that waits for the merge."
       },
       "off_label": [
         {
@@ -1172,11 +1665,16 @@
             "condition": "when Output Patch Set is on"
           },
           {
+            "label": "Surface",
+            "note": "A landscape layers surface holding the landscape with these patches merged in, over the area they cover. Carries nothing when no patch was written or the patches miss the loaded landscape.",
+            "condition": "active when Output New Surface is on"
+          },
+          {
             "label": "Execution Dependency",
             "note": "Carries no data. Orders a node after the patches are in place."
           }
         ],
-        "dynamic": "The pin set follows the settings: one weight pin per entry of Weights > Layers, and the Placement and Patches pins appear with their switches."
+        "dynamic": "The pin set follows the settings: one weight pin per entry of Weights > Layers, and the Placement and Patches pins appear with their switches. The Surface pin is always there, so its wires survive the switch, and stays inactive while Output New Surface is off."
       },
       "settings": {
         "LandscapeReferenceAttribute": {
@@ -1291,6 +1789,55 @@
           "tooltip": "Add a Patches output: one entry per texture written, with its patch component, pin and paint layer.",
           "default": "false"
         },
+        "Surface": {
+          "display": "Output New Surface",
+          "type": "FPCGExLandscapeLayersOutputDetails",
+          "tooltip": "When enabled, the Surface pin holds the landscape as it stands with these patches merged in, over the area they cover. Costs a blocking landscape update and a read on every execution.",
+          "overridable": true,
+          "edit_condition": "bOutputSurface",
+          "fields": [
+            {
+              "name": "bHeightOnly",
+              "display": "Height Only",
+              "type": "bool",
+              "tooltip": "Return the surface position only, without its normal.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteLayerWeights",
+              "display": "Write Layer Weights",
+              "type": "bool",
+              "tooltip": "One float attribute per paint layer, named after it.",
+              "default": "true"
+            },
+            {
+              "name": "bWritePhysicalMaterial",
+              "display": "Write Physical Material",
+              "type": "bool",
+              "tooltip": "Write the physical material of the dominant paint layer under each point to the 'PhysicalMaterial' attribute.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteActorReference",
+              "display": "Write Actor Reference",
+              "type": "bool",
+              "tooltip": "Write the landscape proxy under each point to the 'ActorReference' attribute.",
+              "default": "false"
+            },
+            {
+              "name": "bWriteComponentCoordinates",
+              "display": "Write Component Coordinates",
+              "type": "bool",
+              "tooltip": "Write the landscape component coordinates under each point to 'ComponentX' and 'ComponentY'.",
+              "default": "false"
+            }
+          ],
+          "semantics": "Once the patches are written the node has the landscape merge them, waits, and reads the result over the box around every patch this generation wrote, grown to whole quads. The read takes every visible edit layer, the patch edit layer included, so this is the terrain as it now stands, the graph's own patches in it, where a **Read Landscape Layers** selection is there to leave them out. The fields are the same switches as that node's `Output` group and decide what the points made from the surface carry.",
+          "trap": "The merge and the read are redone on every generation and block while they run. Nothing is kept from one generation to the next, where a read hands its surface out again while the landscape holds still.",
+          "interacts_with": [
+            "EditLayer"
+          ]
+        },
         "TargetActor": {
           "display": "Target Actor",
           "type": "TSoftObjectPtr<AActor>",
@@ -1327,22 +1874,22 @@
           "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/writing-texture-patches"
         },
         {
+          "path": "working-with-landscape/the-landscape-layers-surface.md",
+          "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/the-landscape-layers-surface"
+        },
+        {
           "path": "working-with-landscape/frames-and-placements.md",
           "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements"
         },
         {
           "path": "working-with-landscape/reading-a-landscape-you-write-to.md",
           "url": "https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/reading-a-landscape-you-write-to"
-        },
-        {
-          "path": "node-library/landscape/points-to-texture-frame.md",
-          "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/points-to-texture-frame"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches",
       "source": {
         "file": "PCGExElementsLandscape/Public/Elements/PCGExWriteLandscapeTexturePatches.h",
-        "hash": "d782dc19fbf7db887c696b569eb364727e4fa707"
+        "hash": "6c9f61682aade8da8c38ba056cf1b55b2437287d"
       }
     }
   }

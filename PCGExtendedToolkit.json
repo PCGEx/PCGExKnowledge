@@ -1,6 +1,6 @@
 {
   "plugin": "PCGExtendedToolkit",
-  "version": "0.79.8",
+  "version": "0.79.9",
   "aliases": {
     "FPCGExAdjacencyStateConfigBase": "UPCGExAdjacencyStateFactoryProviderSettings",
     "FPCGExAmplitudeConfig": "UPCGExVtxPropertyAmplitudeSettings",
@@ -57,6 +57,8 @@
     "FPCGExMeanFilterConfig": "UPCGExMeanFilterProviderSettings",
     "FPCGExMergeList": "UPCGExMergePointsSettings",
     "FPCGExMeshCollectionEntry": "UPCGExMeshCollection",
+    "FPCGExMutateExecutingComponentContext": "UPCGExMutateExecutingComponentSettings",
+    "FPCGExMutateExecutingComponentElement": "UPCGExMutateExecutingComponentSettings",
     "FPCGExNearestPointCheckFilterConfig": "UPCGExNearestPointCheckFilterProviderSettings",
     "FPCGExNodeAdjacencyFilterConfig": "UPCGExNodeAdjacencyFilterProviderSettings",
     "FPCGExNodeEdgeAngleFilterConfig": "UPCGExNodeEdgeAngleFilterProviderSettings",
@@ -85,6 +87,7 @@
     "FPCGExSimpleEdgeOutputSettings": "UPCGExVtxPropertyProviderSettings",
     "FPCGExSkinnedMeshCollectionEntry": "UPCGExSkinnedMeshCollection",
     "FPCGExSkinnedMeshCollectionGlobals": "UPCGExSkinnedMeshCollection",
+    "FPCGExSmartCullingDetails": "FPCGExSmartCullingSettings",
     "FPCGExSortedNeighborConfig": "UPCGExVtxPropertySortedNeighborSettings",
     "FPCGExSpecialEdgesConfig": "UPCGExVtxPropertySpecialEdgesSettings",
     "FPCGExSpecialNeighborsConfig": "UPCGExVtxPropertySpecialNeighborsSettings",
@@ -126,6 +129,7 @@
     "UPCGExBoundsFilterFactory": "UPCGExBoundsFilterProviderSettings",
     "UPCGExClusterFilterProviderSettings": "UPCGExClusterFilterFactoryData",
     "UPCGExConstantFilterFactory": "UPCGExConstantFilterProviderSettings",
+    "UPCGExCustomActorDataPacker": "UPCGExPackActorDataSettings",
     "UPCGExCustomGraphBuilder": "UPCGExBuildCustomGraphSettings",
     "UPCGExCustomGraphSettings": "UPCGExBuildCustomGraphSettings",
     "UPCGExDataBoundsFilterFactory": "UPCGExDataBoundsFilterProviderSettings",
@@ -259,14 +263,12 @@
     "UPCGExSelectorBestFitFactoryData": "UPCGExSelectorBestFitFactoryProviderSettings",
     "UPCGExSelectorCascadeFactoryData": "UPCGExSelectorCascadeFactoryProviderSettings",
     "UPCGExSelectorClassicFactoryData": "UPCGExSelectorClassicFactoryProviderSettings",
-    "UPCGExSelectorClosestMatchFactoryData": "UPCGExSelectorClosestMatchFactoryProviderSettings",
-    "UPCGExSelectorCurveRemappedFactoryData": "UPCGExSelectorCurveRemappedFactoryProviderSettings",
     "UPCGExSelectorDensityWeightedFactoryData": "UPCGExSelectorDensityWeightedFactoryProviderSettings",
     "UPCGExSelectorFactoryData": "UPCGExSelectorFactoryProviderSettings",
     "UPCGExSelectorInterleavedFactoryData": "UPCGExSelectorInterleavedFactoryProviderSettings",
     "UPCGExSelectorNoiseFieldFactoryData": "UPCGExSelectorNoiseFieldFactoryProviderSettings",
     "UPCGExSelectorQuotaFactoryData": "UPCGExSelectorQuotaFactoryProviderSettings",
-    "UPCGExSelectorRangeBasedFactoryData": "UPCGExSelectorRangeBasedFactoryProviderSettings",
+    "UPCGExSelectorRuleBasedFactoryData": "UPCGExSelectorRuleBasedFactoryProviderSettings",
     "UPCGExShapeBuilderFactoryData": "UPCGExShapeBuilderFactoryProviderSettings",
     "UPCGExShapeCircleFactory": "UPCGExCreateShapeCircleSettings",
     "UPCGExShapeFiblatDiscFactory": "UPCGExCreateShapeFiblatDiscSettings",
@@ -274,6 +276,7 @@
     "UPCGExShapeFiblatRectFactory": "UPCGExCreateShapeFiblatRectSettings",
     "UPCGExShapeGridFactory": "UPCGExCreateShapeGridSettings",
     "UPCGExShapePolygonFactory": "UPCGExCreateShapePolygonSettings",
+    "UPCGExSmartCullingProfile": "FPCGExSmartCullingSettings",
     "UPCGExSocketComponent": "APCGExSocketActor",
     "UPCGExSortingRule": "UPCGExSortingRuleProviderSettings",
     "UPCGExStringCompareFilterFactory": "UPCGExStringCompareFilterProviderSettings",
@@ -293,6 +296,7 @@
     "UPCGExTensorNullFactory": "UPCGExCreateTensorNullSettings",
     "UPCGExTensorPathFlowFactory": "UPCGExCreateTensorPathFlowSettings",
     "UPCGExTensorPathPoleFactory": "UPCGExCreateTensorPathPoleSettings",
+    "UPCGExTensorPhysicsFieldFactory": "UPCGExCreateTensorPhysicsFieldSettings",
     "UPCGExTensorPointFactoryData": "UPCGExTensorFactoryProviderSettings",
     "UPCGExTensorPointFactoryProviderSettings": "UPCGExTensorFactoryProviderSettings",
     "UPCGExTensorPoleFactory": "UPCGExCreateTensorPoleSettings",
@@ -2068,6 +2072,20 @@
         }
       ]
     },
+    "EPCGExComponentGenerationTrigger": {
+      "values": [
+        {
+          "name": "GenerateOnLoad",
+          "display_name": "Generate On Load",
+          "tooltip": "Generates when the component is loaded into the level, unless it was saved already generated."
+        },
+        {
+          "name": "GenerateOnDemand",
+          "display_name": "Generate On Demand",
+          "tooltip": "Generates only when requested, never on load."
+        }
+      ]
+    },
     "EPCGExConnectVtxEdgeRelation": {
       "values": [
         {
@@ -2234,7 +2252,7 @@
         {
           "name": "Replace",
           "display_name": "Replace",
-          "tooltip": "Replace whatever is stored under the cache ID with the input data. With no cacheable input, the entry is left untouched."
+          "tooltip": "Replace whatever is stored under the cache ID with the input data. With no cacheable input, or inputs unchanged since the last write, the entry is left untouched."
         },
         {
           "name": "Append",
@@ -5089,6 +5107,20 @@
         }
       ]
     },
+    "EPCGExPhysicsFieldTarget": {
+      "values": [
+        {
+          "name": "LinearForce",
+          "display_name": "Linear Force",
+          "tooltip": "Sample fields that target Linear Force."
+        },
+        {
+          "name": "LinearVelocity",
+          "display_name": "Linear Velocity",
+          "tooltip": "Sample fields that target Linear Velocity."
+        }
+      ]
+    },
     "EPCGExPointBoundsSource": {
       "values": [
         {
@@ -5388,25 +5420,6 @@
           "name": "AllInputs",
           "display_name": "All Inputs",
           "tooltip": "Caps apply to the whole batch: each global cap is pre-split across inputs proportionally to their point counts (deterministic; unused budget does not spill over between inputs). Requires the consumer to wire a selector shared-data cache with per-input totals (Staging Distribute and Spline Mesh do); falls back to a first-come shared pool otherwise."
-        }
-      ]
-    },
-    "EPCGExRangeOverlapMode": {
-      "values": [
-        {
-          "name": "WeightedRandom",
-          "display_name": "Weighted Random",
-          "tooltip": "Pick weighted-random by Entry.Weight among all entries whose range contains the value."
-        },
-        {
-          "name": "FirstMatch",
-          "display_name": "First Match",
-          "tooltip": "Pick the first entry (in category order) whose range contains the value. Weight is ignored."
-        },
-        {
-          "name": "NarrowestWins",
-          "display_name": "Narrowest Wins",
-          "tooltip": "Pick the entry with the smallest (Max - Min) among matches. Weight breaks ties on equal widths."
         }
       ]
     },
@@ -5923,6 +5936,68 @@
         }
       ]
     },
+    "EPCGExSelectorRulePick": {
+      "values": [
+        {
+          "name": "First",
+          "display_name": "First",
+          "tooltip": "The first entry, in category order."
+        },
+        {
+          "name": "Random",
+          "display_name": "Random",
+          "tooltip": "A draw in proportion to the entries' weight."
+        },
+        {
+          "name": "Narrowest",
+          "display_name": "Narrowest",
+          "tooltip": "The entry whose Range rules span the least (product of their widths). Ties are drawn by weight."
+        },
+        {
+          "name": "Nearest",
+          "display_name": "Nearest",
+          "tooltip": "The entry at the smallest summed distance over the Nearest rules."
+        }
+      ]
+    },
+    "EPCGExSelectorRulePool": {
+      "values": [
+        {
+          "name": "Best",
+          "display_name": "Best",
+          "tooltip": "The nearest entry; the first one in category order on a tie."
+        },
+        {
+          "name": "TopK",
+          "display_name": "Top K",
+          "tooltip": "A draw by weight among the K nearest entries."
+        },
+        {
+          "name": "Tolerance",
+          "display_name": "Tolerance",
+          "tooltip": "A draw by weight among the entries within a ratio of the nearest distance."
+        }
+      ]
+    },
+    "EPCGExSelectorRuleWeightSource": {
+      "values": [
+        {
+          "name": "EntryWeight",
+          "display_name": "Entry Weight",
+          "tooltip": "The entry's authored Weight, plus one, as every selector counts it."
+        },
+        {
+          "name": "Property",
+          "display_name": "Property",
+          "tooltip": "A numeric collection property. An entry at or below 0 is left out, like an entry without the property."
+        },
+        {
+          "name": "Uniform",
+          "display_name": "Uniform",
+          "tooltip": "Every entry weighs the same."
+        }
+      ]
+    },
     "EPCGExSelfIntersectionMode": {
       "values": [
         {
@@ -6132,6 +6207,54 @@
           "name": "Restore",
           "display_name": "Restore",
           "tooltip": "Restore the original position from an attribute and deletes it."
+        }
+      ]
+    },
+    "EPCGExSmartCullingPointScale": {
+      "values": [
+        {
+          "name": "None",
+          "display_name": "None",
+          "tooltip": "The size of the staged bounds as they are, whatever the scale of the points."
+        },
+        {
+          "name": "Min",
+          "display_name": "Min",
+          "tooltip": "The size of the entry's smallest point: no point is drawn further than its own size warrants."
+        },
+        {
+          "name": "Max",
+          "display_name": "Max",
+          "tooltip": "The size of the entry's largest point: no point is culled sooner than its own size warrants."
+        },
+        {
+          "name": "Average",
+          "display_name": "Average",
+          "tooltip": "The mean size of the entry's points."
+        }
+      ]
+    },
+    "EPCGExSmartCullingSize": {
+      "values": [
+        {
+          "name": "Height",
+          "display_name": "Height",
+          "tooltip": "Size of the bounds along Z."
+        },
+        {
+          "name": "Radius",
+          "display_name": "Radius",
+          "tooltip": "Length of the bounds extent: the radius of the bounding sphere."
+        },
+        {
+          "name": "LargestAxis",
+          "display_name": "Largest Axis",
+          "tooltip": "Largest of the bounds' X, Y and Z sizes."
+        },
+        {
+          "name": "EquivalentSize",
+          "display_name": "Equivalent Size",
+          "tooltip": "Cube root of the bounds' volume: the side of a cube of the same volume."
         }
       ]
     },
@@ -6853,6 +6976,20 @@
           "name": "Bilinear",
           "display_name": "Bilinear",
           "tooltip": "Bilinearly interpolates the values of the four nearest texels to the sample location."
+        }
+      ]
+    },
+    "EPCGExTextureFrameAspect": {
+      "values": [
+        {
+          "name": "BestFit",
+          "display_name": "Best Fit",
+          "tooltip": "The frame is the fitted rectangle. Each side gets an element count in proportion to its length, so texels stay close to square."
+        },
+        {
+          "name": "Square",
+          "display_name": "Square (1:1)",
+          "tooltip": "The short side of the fitted rectangle grows around its center to match the long one. Both sides get the same element count."
         }
       ]
     },
@@ -11421,6 +11558,157 @@
         "hash": "d417349e2cf9f96de626c73e67f56389ff37bd80"
       }
     },
+    "FPCGExSmartCullingSettings": {
+      "id": "FPCGExSmartCullingSettings",
+      "name": "Smart Culling",
+      "plugin": "PCGExtendedToolkit",
+      "module": "PCGExCollections",
+      "classification": "shared_struct",
+      "covers": [
+        "FPCGExSmartCullingDetails",
+        "UPCGExSmartCullingProfile"
+      ],
+      "purpose": "Computes each entry's instance cull distances from the size of its staged bounds, on the staged mesh spawners. An instanced component culls all of its instances at one end distance, and a collection's cull distances are otherwise typed in descriptor by descriptor. This block derives them: each entry's end distance is read off a curve of its size, so small entries drop out close to the camera and large ones stay visible far away, with nothing authored per entry. **Staging Data** and **Staging : Spawn Skinned Meshes** carry it behind a Smart Culling checkbox, off by default, and an entry can opt out to keep the distances of its own descriptor. The settings are typed inline, or shared between spawners through a Smart Culling Profile asset.",
+      "situation": "A staged dataset mixes entries of very different sizes, and typing a cull distance into every entry's descriptor is not viable.",
+      "mechanism": {
+        "text": "Each participating entry gets one end distance, `Base Distance + (Reference Distance - Base Distance) * (Size / Reference Size) ^ Exponent`, where Size is one length of the entry's staged bounds, and a start distance of the end distance times `Start Ratio`. The pair replaces the instance start and end cull distances of the entry's resolved descriptor, whichever descriptor supplied them, the spawner's Descriptor Override included, and every component spawned from the entry receives the same pair. An entry whose staged bounds give no size, one that was never staged or a flat mesh measured by Height, keeps its descriptor's distances."
+      },
+      "off_label": [
+        {
+          "claim": "Never Cull Above at 0 turns distance culling off for every participating entry, whatever their descriptors hold, which clears stray cull distances from a whole spawner in one setting.",
+          "grounded_in": "FPCGExSmartCullingSettings::ComputeForSize writes a start and an end distance of 0 as soon as bNeverCullAbove is set and the size is at or above NeverCullAbove, before the curve is evaluated; every usable size is above 0"
+        }
+      ],
+      "settings": {
+        "SizeSource": {
+          "display": "Size Source",
+          "type": "EPCGExSmartCullingSize",
+          "tooltip": "Which length of an entry's staged bounds stands for its size.",
+          "default": "EPCGExSmartCullingSize::Height",
+          "enum": "EPCGExSmartCullingSize",
+          "semantics": "The size is read from the bounds the collection's last staging rebuild baked for the entry, so a mesh edited since then is measured as it was. Height reads Z alone, so a wide and low entry measures small; Radius and Largest Axis follow the longest direction; Equivalent Size weighs all three axes, so one long axis counts for less. Reference Size and Never Cull Above are lengths of the same kind, and need retuning when this changes.",
+          "interacts_with": [
+            "ReferenceSize",
+            "NeverCullAbove"
+          ]
+        },
+        "PointScale": {
+          "display": "Point Scale",
+          "type": "EPCGExSmartCullingPointScale",
+          "tooltip": "How the scale of an entry's points weighs on its size. Still one distance per entry: its points are reduced to one size.",
+          "default": "EPCGExSmartCullingPointScale::None",
+          "enum": "EPCGExSmartCullingPointScale",
+          "semantics": "The engine's distance test ignores instance scale, and an entry still gets a single distance however its points are scaled, so this decides which scale that distance is computed for. None measures the staged bounds as baked. The other modes measure each of the entry's points, its staged bounds scaled per axis by the point's scale, and keep the smallest, the largest or the mean. That is taken over every point of the entry in the data being spawned, whichever material variant it picked, and points scaled to zero are left out. With a mode other than None the distance follows the points: scatter the entry at other scales and its components are spawned anew with the new distance.",
+          "interacts_with": [
+            "SizeSource"
+          ]
+        },
+        "ReferenceSize": {
+          "display": "Reference Size",
+          "type": "double",
+          "tooltip": "Size the tuning is pinned at: an entry of this size is culled at Reference Distance.",
+          "default": "2500",
+          "overridable": true,
+          "semantics": "In centimetres, like every size and distance of the block. Reference Size and Reference Distance are one point the curve always passes through, whatever Exponent and Base Distance are set to. Tune that pair on one entry whose distance is known to look right, then shape the rest of the range with Exponent.",
+          "interacts_with": [
+            "ReferenceDistance",
+            "Exponent"
+          ]
+        },
+        "ReferenceDistance": {
+          "display": "Reference Distance",
+          "type": "double",
+          "tooltip": "End cull distance of an entry of Reference Size.",
+          "default": "150000",
+          "overridable": true
+        },
+        "Exponent": {
+          "display": "Exponent",
+          "type": "double",
+          "tooltip": "1 culls every size at the same on-screen size. Above 1, small entries are culled sooner and large ones kept longer.",
+          "default": "1.5",
+          "overridable": true,
+          "semantics": "Bends the curve around the reference pair. Below Reference Size a higher exponent pulls entries toward Base Distance. Above it the distance grows faster than the size: at an exponent of 2, an entry four times the Reference Size is culled at Base Distance plus sixteen times the gap between Base Distance and Reference Distance. Never Cull Above is the cap for those. The constant on-screen size the tooltip describes holds with Base Distance at 0; a base above 0 keeps small entries visible longer than that.",
+          "interacts_with": [
+            "ReferenceSize",
+            "BaseDistance",
+            "NeverCullAbove"
+          ]
+        },
+        "BaseDistance": {
+          "display": "Base Distance",
+          "type": "double",
+          "tooltip": "End cull distance the smallest entries tend to.",
+          "default": "3000",
+          "overridable": true,
+          "semantics": "The floor of the curve: no participating entry is culled nearer than this, however small it measures.",
+          "trap": "Above Reference Distance, the curve would run backwards and cull larger entries sooner. The block reads Reference Distance as equal to Base Distance in that case, so size stops mattering and every entry is culled at Base Distance. The panel shows a warning under this row for as long as it holds.",
+          "interacts_with": [
+            "ReferenceDistance"
+          ]
+        },
+        "NeverCullAbove": {
+          "display": "Never Cull Above",
+          "type": "double",
+          "tooltip": "Entries of this size or more are never distance culled.",
+          "default": "4000",
+          "overridable": true,
+          "edit_condition": "bNeverCullAbove",
+          "semantics": "The checkbox on the row switches it on, and is off by default. An entry at or above this size gets a start and an end distance of 0, the engine's value for no distance culling, in place of what the curve gives it. The size is measured like every other size here, through Size Source and Point Scale.",
+          "interacts_with": [
+            "SizeSource",
+            "PointScale"
+          ]
+        },
+        "StartRatio": {
+          "display": "Start Ratio",
+          "type": "double",
+          "tooltip": "Start cull distance, as a fraction of the end distance. Read by non-Nanite materials that fade per instance.",
+          "default": "0.9",
+          "overridable": true,
+          "semantics": "Instances are culled at the end distance on every rendering path. The span between start and end only feeds the per-instance fade value a material can read, and Nanite meshes do not use the start distance at all, so on Nanite content this setting has no visible effect."
+        }
+      },
+      "hints": [
+        {
+          "style": "info",
+          "text": "## One opt-out per entry\n\nMesh and Skinned Mesh entries carry `Allow Smart Culling` with their descriptor settings, on by default. Off, the entry keeps the cull distances of its resolved descriptor while the rest of the collection is computed.",
+          "anchor": "whats_it_for"
+        },
+        {
+          "style": "info",
+          "text": "## Sharing settings through a profile\n\n`Profile` is the last row of the block. Set it to a Smart Culling Profile asset and the rows above it grey out and mirror the asset's values. Editing the profile, undoing an edit or reloading the asset updates every loaded spawner that follows it and refreshes their graphs; a slider drag does so once, on release. Spawners that were not loaded catch up when they load. Clearing `Profile` leaves the last mirrored values in place, editable again. `Profile` cannot be driven by an override pin.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-pcgex/asset-staging/staging-spawning.md",
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/staging-spawning"
+        },
+        {
+          "path": "node-library/staging/utilities/staging-data-mesh-selector.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/utilities/staging-data-mesh-selector"
+        },
+        {
+          "path": "node-library/staging/staging-spawn-skinned-meshes.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-spawn-skinned-meshes"
+        },
+        {
+          "path": "node-library/staging/collections/mesh-collection.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/mesh-collection"
+        },
+        {
+          "path": "node-library/staging/collections/skinned-mesh-collection.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/skinned-mesh-collection"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling",
+      "source": {
+        "file": "PCGExCollections/Public/Details/PCGExSmartCullingDetails.h",
+        "hash": "9ce17965e38c5cb64b4ddd434708ec34054799b5"
+      }
+    },
     "FPCGExSocketOutputDetails": {
       "id": "FPCGExSocketOutputDetails",
       "name": "Socket Output Details",
@@ -13074,7 +13362,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/actor-collection",
       "source": {
         "file": "PCGExCollections/Public/Collections/PCGExActorCollection.h",
-        "hash": "ec0d5dc8ee7f4fabc45eed1ed9350769b000533a"
+        "hash": "5cc2e31c6c1e9fd21264d1f83ab8db5d36e5f086"
       }
     },
     "UPCGExAdjacencyStateFactoryProviderSettings": {
@@ -13632,7 +13920,7 @@
           "default": "EPCGExSubcollectionBoundsMode::UnionAABB",
           "enum": "EPCGExSubcollectionBoundsMode",
           "semantics": "Aggregation runs over every entry of the child collection, not over its pickable ones, so an entry at weight 0 or with a missing asset still contributes its size. Children whose staged bounds are invalid or near-zero are skipped, and Weight-Weighted Mean weighs each child by its weight plus one, so a weight-0 child still counts. The result is extents around the origin, so a mode changes how large a nested entry reports itself and never where it sits.",
-          "trap": "Aggregation reads whatever the children last baked. A plain Rebuild leaves a nested tree's lower levels alone, so a parent re-aggregates stale child bounds; the recursive Rebuild is what stages the children first.",
+          "trap": "Aggregation reads whatever the children last baked. A plain Rebuild leaves a nested tree's lower levels alone, so a parent re-aggregates stale child bounds. The recursive rebuild stages every child first, from the toolbar or as Rebuild Staging (Recursive) on a Content Browser selection, and the project-wide rebuild orders every collection after its children.",
           "interacts_with": [
             "bDoNotIgnoreInvalidEntries"
           ]
@@ -13763,7 +14051,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/asset-collection-base",
       "source": {
         "file": "PCGExCollections/Public/Core/PCGExAssetCollection.h",
-        "hash": "8e110274031d00fe594ad332015caea31998f05b"
+        "hash": "c54dd52c6530bae1593f77790ab16de27d806d2e"
       }
     },
     "UPCGExAssetStagingSettings": {
@@ -16986,7 +17274,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/modify/bin-packing-3d-q4realbpp",
       "source": {
         "file": "PCGExElementsSpatial/Public/Elements/Layout/PCGExBinPacking3D.h",
-        "hash": "d2f3813dafc95da74d462dd198c691dde1d80273"
+        "hash": "1206155888ebb87dce66b9b14802bbe5b9d151ba"
       }
     },
     "UPCGExBinPackingSettings": {
@@ -17205,7 +17493,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/modify/bin-packing",
       "source": {
         "file": "PCGExElementsSpatial/Public/Elements/Layout/PCGExBinPacking.h",
-        "hash": "cda2bc445ef04f78500c941cca466ab03325d725"
+        "hash": "49a81ead3f747c9fce025eb1febbcff645f43708"
       }
     },
     "UPCGExBitmaskCollection": {
@@ -24535,7 +24823,7 @@
       "purpose": "A staging pipeline is a Blueprint or C++ object attached to a collection, running your own logic every time its staging data is rebuilt in the editor. Subclass this base, add an instance to the collection's Staging Pipelines array, and override the three hooks: once before the session, once per re-staged entry, once after. Derived classes expose their own properties inline in the collection's details panel, so a pipeline carries its configuration next to the collection it serves. Everything here is editor-side: the array is never serialized into a cooked target and the hooks never fire while cooking.",
       "situation": "A convention a team would otherwise enforce by hand across every entry, naming-driven tags or a derived cost property, has to re-apply itself on every rebuild.",
       "mechanism": {
-        "text": "Every valid slot of the collection's Staging Pipelines array runs at each hook point, in array order, so a later pipeline observes what earlier ones changed and empty slots cost nothing. Hooks receive the collection, plus the entry index and whether that row references a sub-collection in the per-entry hook, and whether the session changed anything in the post hook; the context accessors hand the same collection and index back anywhere on the canvas, self pin hidden. Only the collection whose rebuild was triggered dispatches: sub-collections re-staged along the way run none of their own pipelines. A rebuild started from inside a hook completes without re-firing hooks, so a pipeline that restages cannot re-enter itself.",
+        "text": "Every valid slot of the collection's Staging Pipelines array runs at each hook point, in array order, so a later pipeline observes what earlier ones changed and empty slots cost nothing. Hooks receive the collection, plus the entry index and whether that row references a sub-collection in the per-entry hook, and whether the session changed anything in the post hook; the context accessors hand the same collection and index back anywhere on the canvas, self pin hidden. Each collection a rebuild covers runs its own pipelines in a session of its own, so the recursive rebuild fires every sub-collection's hooks, children first. A collection whose hooks add sub-collection rows the rebuild covers is rebuilt again after those, hooks included. A rebuild started from inside a hook completes without re-firing hooks, so a pipeline that restages cannot re-enter itself.",
         "steps": [
           "On Pre Rebuild fires once, before the session touches any entry.",
           "Each re-staged entry is sanitized and its staging data is baked, then On Process Entry fires for that entry.",
@@ -24604,7 +24892,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/helpers/collection-staging-pipeline",
       "source": {
         "file": "PCGExCollections/Public/Helpers/PCGExCollectionStagingPipeline.h",
-        "hash": "6b783889141fb147890916e61bbe3e2638ac850d"
+        "hash": "0a9ac10f606a50b9605d1af501ce239d957b5318"
       }
     },
     "UPCGExCollocationCountSettings": {
@@ -30900,6 +31188,163 @@
       "source": {
         "file": "PCGExElementsTensors/Public/Tensors/PCGExTensorPathPole.h",
         "hash": "6648f9d74060b659b9a14624c534a669957f09d5"
+      }
+    },
+    "UPCGExCreateTensorPhysicsFieldSettings": {
+      "id": "UPCGExCreateTensorPhysicsFieldSettings",
+      "name": "Tensor : Physics Field",
+      "category": "Tensor",
+      "plugin": "PCGExtendedToolkit",
+      "module": "PCGExElementsTensors",
+      "classification": "provider",
+      "covers": [
+        "UPCGExTensorPhysicsFieldFactory"
+      ],
+      "purpose": "Field system actors already describe force or velocity through space for Chaos, with falloffs, noise and the other field nodes their Field System components hold. This tensor evaluates those same fields wherever a tensor consumer samples, so the field authored to push rigid bodies around a level can also orient, steer and extrude PCG content. Each sampled position gets the vector the fields give there for one physics target, **Linear Force** or **Linear Velocity**.",
+      "situation": "A field system actor already shapes the physics in a level, and the PCG content placed there should follow the same field.",
+      "mechanism": {
+        "text": "Each execution resolves the actors referenced on **Field Actors** and copies the vector fields they hold for the chosen **Target**, and every sample reads that copy, so an edit to a field reaches the tensor the next time the node runs. At a sampled position, every field whose bounds contain it is evaluated, a field at or below **Min Contribution** is left out, and the rest are added together. The sum, normalized first when **Normalize** is on, is multiplied by **Potency**, and **Tensor Weight** sets its share once several tensors composite. The field's own nodes shape its strength: this tensor adds no falloff curve and no per-source weight. A position no field reaches leaves the tensor out of the field there, the way an effector tensor drops out beyond its effectors."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "Field Actors",
+            "note": "Points or attribute sets carrying actor references, as soft object paths or strings, in the attribute **Actor Reference Attribute** names. Every input on the pin is read. A reference is resolved against what is loaded and never loads anything, so an actor outside the loaded world is skipped without a warning; an actor with no Field System component is skipped with one.",
+            "required": "always"
+          },
+          {
+            "label": "Parent Tensor",
+            "note": "The advanced pin every tensor carries. Every value this tensor reads is applied from its own panel after that copy, so a parent changes nothing it samples.",
+            "required": "optional"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Tensor",
+            "note": "The field definition, for any pin labelled **Tensors**."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "TensorWeight": {
+          "display": "Tensor Weight",
+          "type": "double",
+          "tooltip": "Base weight multiplier for this tensor.",
+          "default": "1",
+          "overridable": true
+        },
+        "Potency": {
+          "display": "Potency",
+          "type": "double",
+          "tooltip": "Multiplies the summed field vector.",
+          "default": "1",
+          "overridable": true
+        },
+        "Details": {
+          "display": "Details",
+          "type": "FPCGExPhysicsFieldCaptureDetails",
+          "overridable": true,
+          "fields": [
+            {
+              "name": "Capture",
+              "display": "Capture",
+              "type": "uint8",
+              "tooltip": "Which of the actors' fields to sample. A field found under several flags counts once.",
+              "default": "static_cast<uint8>(EPCGExPhysicsFieldCaptureFlags::Construction | EPCGExPhysicsFieldCaptureFlags::Transient | EPCGExPhysicsFieldCaptureFlags::Persistent)"
+            },
+            {
+              "name": "Target",
+              "display": "Target",
+              "type": "EPCGExPhysicsFieldTarget",
+              "tooltip": "The physics target to sample. Fields of one target add up; targets are never mixed.",
+              "default": "EPCGExPhysicsFieldTarget::LinearForce",
+              "enum": "EPCGExPhysicsFieldTarget"
+            },
+            {
+              "name": "ActorReferenceAttribute",
+              "display": "Actor Reference Attribute",
+              "type": "FName",
+              "tooltip": "Attribute on the Field Actors data holding the actor references (soft object path or string). Required.",
+              "default": "FName(\"ActorReference\")"
+            },
+            {
+              "name": "bNormalize",
+              "display": "Normalize",
+              "type": "bool",
+              "tooltip": "Normalize the summed field vector before Potency scales it.",
+              "default": "false"
+            },
+            {
+              "name": "MinContribution",
+              "display": "Min Contribution",
+              "type": "double",
+              "tooltip": "A field counts at a probe when its own vector is longer than this (raw field units).",
+              "default": "1e-3"
+            },
+            {
+              "name": "EvaluationTime",
+              "display": "Evaluation Time",
+              "type": "float",
+              "tooltip": "Seconds since field creation given to time-dependent field nodes (Wave Scalar).",
+              "default": "0"
+            },
+            {
+              "name": "bAllowRandomFields",
+              "display": "Allow Random Fields",
+              "type": "bool",
+              "tooltip": "Sample fields that contain a Random Vector node. Their value changes on every probe.",
+              "default": "false"
+            },
+            {
+              "name": "bQuietMissingFieldWarning",
+              "display": "Quiet Missing Field Warning",
+              "type": "bool",
+              "tooltip": "Suppress the warning emitted when a field actor gives no field of the Target.",
+              "default": "false"
+            }
+          ],
+          "inlined_in_panel": true
+        },
+        "Mutations": {
+          "display": "Sampling Mutations",
+          "type": "FPCGExTensorSamplingMutationsDetails",
+          "tooltip": "Tensor mutations settings.",
+          "overridable": true,
+          "see": "FPCGExTensorSamplingMutationsDetails"
+        }
+      },
+      "inherits": [
+        "UPCGExTensorFactoryProviderSettings",
+        "UPCGExFactoryProviderSettings",
+        "UPCGExSettings"
+      ],
+      "related": [
+        {
+          "path": "working-with-pcgex/additional-systems/tensors.md",
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/additional-systems/tensors"
+        },
+        {
+          "path": "node-library/tensors/tensors/tensor.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/tensors/tensors/tensor"
+        },
+        {
+          "path": "node-library/tensors/tensors/tensor-constant.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/tensors/tensors/tensor-constant"
+        },
+        {
+          "path": "node-library/paths/generate/path-extrude-tensors.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/generate/path-extrude-tensors"
+        },
+        {
+          "path": "node-library/transform/transform/tensors-transform.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/transform/tensors-transform"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/tensors/tensors/tensor-physics-field",
+      "source": {
+        "file": "PCGExElementsTensors/Public/Tensors/PCGExTensorPhysicsField.h",
+        "hash": "e682efc2a4cf24e78aa072d9b89282e9547ac669"
       }
     },
     "UPCGExCreateTensorPoleSettings": {
@@ -44611,6 +45056,20 @@
           "interacts_with": [
             "Selection"
           ]
+        },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "from": "UPCGExGetActorBoundsBaseSettings",
+          "tooltip": "Editor only. An actor edit refreshes just the partition cells its bounds overlap, not every cell. A cell that gathers actors beyond its own bounds then stays stale. Must Overlap Self implies it while the Bounds pin is unwired.",
+          "default": "false",
+          "semantics": "Changes which cells an actor edit refreshes, never what the node gathers. On, an edit refreshes the partition cells the actor's bounds overlap, where the actor is now and where it was before a move; a component that is not partitioned refreshes only when those bounds overlap its own. `Must Overlap Self` gives the same limit by itself while the **Bounds** pin is unwired. With the pin wired, this switch is the only thing that does.",
+          "trap": "The limit holds only while every node of the graph that tracks the same tag or class asks for it: one left without it keeps every cell refreshing. And with `Unbounded` on and `Must Overlap Self` off each cell gathers the whole level, so an edit far from a cell leaves that cell's points stale until it next regenerates. An actor with no primitive component has no bounds for the limit to test: with `Omit Actors Without Bounds` off, editing one of those actors is not a reliable refresh under the limit, whether this switch or `Must Overlap Self` set it.",
+          "interacts_with": [
+            "Selection",
+            "bUnbounded",
+            "Output"
+          ]
         }
       },
       "inherits": [
@@ -44653,7 +45112,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/generate/get-actor-bounds",
       "source": {
         "file": "PCGExElementsSpatial/Public/Elements/Bounds/PCGExGetActorBounds.h",
-        "hash": "bcddddfae86333e3659fd3257f11cb1e567e63a7"
+        "hash": "5fa5f622d21489416083742b46926f3dff243b12"
       }
     },
     "UPCGExGetActorBoundsWPSettings": {
@@ -44781,6 +45240,19 @@
           "interacts_with": [
             "Selection"
           ]
+        },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "from": "UPCGExGetActorBoundsBaseSettings",
+          "tooltip": "Editor only. An actor edit refreshes just the partition cells its bounds overlap, not every cell. A cell that gathers actors beyond its own bounds then stays stale. Must Overlap Self implies it while the Bounds pin is unwired.",
+          "default": "false",
+          "semantics": "Works as it does on **Get Actor Bounds**: an edit to a loaded matching actor refreshes the partition cells its bounds overlap, and `Must Overlap Self` gives the same limit by itself while the **Bounds** pin is unwired. It changes nothing for an actor that exists only as a descriptor, which is not tracked either way.",
+          "trap": "With `Unbounded` on and `Must Overlap Self` off each cell gathers the whole partition, so an edit far from a cell leaves that cell's points stale until it next regenerates.",
+          "interacts_with": [
+            "Selection",
+            "bUnbounded"
+          ]
         }
       },
       "inherits": [
@@ -44835,7 +45307,7 @@
       "purpose": "Reads back what **Set Cached Data** stored on an actor's **PCGEx Data Cache** component: one cache ID, that ID across a list of partition cells, or every entry the component holds. The hosts are named by actor references on the Target Actor pin, which is how a graph reads the caches of the partition actors **Get Partition Actor** found, or by `Target` when the host is the graph's own actor or the PCG World Actor. The data comes out on Out, or on a custom output pin whose label matches the pin it was stored under, and a Status attribute set says for each target actor and each key whether anything was found. The cache is empty on the first generation, so a graph that reads it branches on Status, or turns on `Wait Timeout` to pause until the writer has run.",
       "situation": "A graph on its second generation that has to pick up where the previous one left off, on an actor whose generated output has since been cleaned up.",
       "mechanism": {
-        "text": "Each run resolves its target actors, the ones referenced on the Target Actor pin or the single actor `Target` names, and reads the requested entries off each actor's cache component. Every stored dataset is routed by the pin label it was stored under: a label matching one of `Custom Output Pins` goes to that pin, everything else goes to Out. Data pins that received nothing are deactivated rather than removed, so downstream wires survive a miss, and Status is never deactivated. The data is handed out as the objects the cache itself holds. The node never reuses a cached result of its own, and it computes an output checksum from the data itself, so nodes downstream stay cached while what it reads back is unchanged."
+        "text": "Each run resolves its target actors, the ones referenced on the Target Actor pin or the single actor `Target` names, and reads the requested entries off each actor's cache component. Every stored dataset is routed by the pin label it was stored under: a label matching one of `Custom Output Pins` goes to that pin, everything else goes to Out. Data pins that received nothing are deactivated rather than removed, so downstream wires survive a miss, and Status is never deactivated. The data is handed out as the objects the cache itself holds. The node never reuses a cached result of its own. Its output checksum follows the stored objects, so nodes downstream stay cached until the entry is rewritten; with `Compute Full Data CRC` on, it follows their content, so a rewrite of identical data leaves them cached too."
       },
       "off_label": [
         {
@@ -45016,6 +45488,13 @@
             "Target"
           ]
         },
+        "bComputeFullDataCrc": {
+          "display": "Compute Full Data CRC",
+          "type": "bool",
+          "tooltip": "Hash every point of the outputs so cached nodes downstream survive a rewrite of identical data, and read-back loops (Get, process, Set) can settle. Costs a pass over every point at each rewrite, and at every read in the editor from hosts outside the persistent level.",
+          "default": "false",
+          "semantics": "Off, the default, the output is identified by the objects the cache holds: nodes after this one stay cached until the entry is rewritten, then run again whatever the new data holds. On, it is identified by its content, every point and attribute value, so a rewrite of identical data leaves them cached and a graph that reads back what it writes settles once its result stops changing. The pass over every point runs at each rewrite, and on every read in an editor build from a host outside the persistent level, since those reads hand out copies. Attribute sets are identified by their content either way."
+        },
         "bQuietMissingPartitionWarning": {
           "display": "Quiet Missing Partition Warning",
           "type": "bool",
@@ -45099,6 +45578,11 @@
       ],
       "hints": [
         {
+          "style": "warning",
+          "text": "## Compute Full Data CRC is off by default\nWith it off, every rewrite of the entry counts as new data for the nodes after this one, even when the rewrite stored exactly what was there before, and Set Cached Data rewrites whenever the nodes that feed it run again. Cached nodes after this one then run again, a spawner fed straight from it rebuilds what it spawned, and a graph that reads back what it writes, from this node through to a Set Cached Data on the same entry, never settles and rewrites the entry on every generation. Turn it on for those graphs: identical data then reads as unchanged, at the cost of a pass over every point at each rewrite.",
+          "anchor": "whats_it_for"
+        },
+        {
           "style": "danger",
           "text": "The data on Out and the custom pins is the cache's own objects, not a copy, so the cache is a hidden second consumer of it. A downstream node with Steal Data enabled edits the persisted objects in place, and the next generation reads back the edited version. The one exception is an editor build reading a host that sits outside the persistent level of its world: that read hands out copies.",
           "anchor": "pins"
@@ -45172,7 +45656,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/data-cache/get-cached-data",
       "source": {
         "file": "PCGExElementsBridges/Public/Elements/PCGExGetCachedData.h",
-        "hash": "b32edd22889a19034c716c4186e3a0c28a4500c4"
+        "hash": "23da19a72343a24551bf2859007fd1c87e45f829"
       }
     },
     "UPCGExGetCollectionDataSettings": {
@@ -49143,7 +49627,7 @@
           "type": "TArray<FPCGExMeshCollectionEntry>",
           "tooltip": "Entries Array",
           "see": "FPCGExMeshCollectionEntry",
-          "semantics": "On top of the shared entry fields, a mesh entry adds `Static Mesh`, its material variants, and two descriptor halves. `ISM Settings` is the shared half every spawn route reads: collision, shadows, lighting, materials, virtual textures. `SM Settings` holds only what a spline mesh component has on top of that (`Spline Mesh Axis`, LOD overrides, Nanite flags, distance-field shadowing, lightmass settings and the remaining primitive flags), and nothing in it reaches an instanced component. `Single Slot` holds a flat weighted list of materials, all written to the one slot named by `Slot Index`; `Multi Slots` makes each weighted variant a small list of slot-and-material pairs, so a single roll can restyle several slots at once, and a pair left at the default `Slot Index` of -1 writes the slot matching its place in the list. The variant is rolled per point at pick time and rides in the same hash as the entry, which is what lets materials be re-rolled later without disturbing which mesh was chosen."
+          "semantics": "On top of the shared entry fields, a mesh entry adds `Static Mesh`, its material variants, and two descriptor halves. `ISM Settings` is the shared half every spawn route reads: collision, shadows, lighting, materials, virtual textures. `SM Settings` holds only what a spline mesh component has on top of that (`Spline Mesh Axis`, LOD overrides, Nanite flags, distance-field shadowing, lightmass settings and the remaining primitive flags), and nothing in it reaches an instanced component. `Allow Smart Culling` belongs with them: it decides whether a spawner's **Smart Culling** may replace the cull distances of the entry's resolved descriptor, and the collection editor's Descriptors push copies it to the other selected entries along with the descriptor settings. `Single Slot` holds a flat weighted list of materials, all written to the one slot named by `Slot Index`; `Multi Slots` makes each weighted variant a small list of slot-and-material pairs, so a single roll can restyle several slots at once, and a pair left at the default `Slot Index` of -1 writes the slot matching its place in the list. The variant is rolled per point at pick time and rides in the same hash as the entry, which is what lets materials be re-rolled later without disturbing which mesh was chosen."
         }
       },
       "inherits": [
@@ -49173,12 +49657,16 @@
         {
           "path": "working-with-pcgex/asset-staging/staging-spawning.md",
           "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/staging-spawning"
+        },
+        {
+          "path": "node-library/staging/common-settings/smart-culling.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/mesh-collection",
       "source": {
         "file": "PCGExCollections/Public/Collections/PCGExMeshCollection.h",
-        "hash": "76bd00a004e0d29c661ce79594bedd2345f4ef13"
+        "hash": "20430b9cd7230330d2e22d57f3f59e6e81cc9935"
       }
     },
     "UPCGExMeshSelectorStaged": {
@@ -49187,7 +49675,7 @@
       "plugin": "PCGExtendedToolkit",
       "module": "PCGExCollections",
       "classification": "instanced_factory",
-      "purpose": "Instanced-mesh spawning is what the vanilla Static Mesh Spawner already does, and this is what teaches it to read staged picks. It is not a node: it is picked as the spawner's Mesh Selector Type, where it is listed as Staging Data, and from there it resolves every point's pick against the Collection Map and hands the spawner its instance lists, carrying the entry's mesh, its tags, its component descriptor and the pick's material variant, with each point's material swaps applied on top. Custom properties the collections declare can also be packed into the spawned component's Custom Primitive Data, which puts collection-authored values in reach of materials with no attribute plumbing. Picks that resolved to something other than a mesh entry contribute nothing, so a mixed staged dataset can be wired straight in; skinned mesh entries spawn through **Staging : Spawn Skinned Meshes** instead.",
+      "purpose": "Instanced-mesh spawning is what the vanilla Static Mesh Spawner already does, and this is what teaches it to read staged picks. It is not a node: it is picked as the spawner's Mesh Selector Type, where it is listed as Staging Data, and from there it resolves every point's pick against the Collection Map and hands the spawner its instance lists, carrying the entry's mesh, its tags, its component descriptor and the pick's material variant, with each point's material swaps applied on top. Custom properties the collections declare can also be packed into the spawned component's Custom Primitive Data, which puts collection-authored values in reach of materials with no attribute plumbing. Each entry's cull distances can be computed from the size of its staged bounds, through **Smart Culling**. Picks that resolved to something other than a mesh entry contribute nothing, so a mixed staged dataset can be wired straight in; skinned mesh entries spawn through **Staging : Spawn Skinned Meshes** instead.",
       "situation": "A staged dataset reaches a Static Mesh Spawner, and the meshes have to come out with the descriptors, tags and material variants their collections authored.",
       "mechanism": {
         "text": "One execution takes the points on the spawner's input and the Collection Map on the spawner's override pin: every attribute set wired there is examined, the Map rows and material swap tables they carry are read, and anything else on that pin stays the spawner's business. Points are grouped by their pick and by what their stamp's swap table makes of the entry, and the spawner receives one instance list per distinct entry, material variant and swapped result, however many points share it, with the mirrored points of a list moved to a second one; tables that leave an entry's materials alike share its list. That count is what decides how many instanced components come out. Picks that resolve to an entry which is not a mesh contribute no instances, and their points are otherwise untouched.",
@@ -49257,6 +49745,17 @@
           "interacts_with": [
             "TemplateDescriptor",
             "bApplyMaterialOverrides"
+          ]
+        },
+        "SmartCulling": {
+          "display": "Smart Culling",
+          "type": "FPCGExSmartCullingDetails",
+          "tooltip": "Computes each entry's cull distances from the size of its staged bounds, replacing its resolved descriptor's.",
+          "edit_condition": "bUseSmartCulling",
+          "see": "FPCGExSmartCullingDetails",
+          "semantics": "The checkbox on the row switches it on, and is off by default. On, every mesh entry that allows it has the start and end cull distances of its resolved descriptor replaced by the pair **Smart Culling** computes from its staged bounds. That happens after the descriptor is resolved, so it also overrides the Descriptor Override struct while Use Template Descriptor is on. The pair is set once per entry: the lists of its material variants, its swapped results and its mirrored points all receive it. An entry with Allow Smart Culling off keeps its descriptor's distances. In the panel the block shows its settings rows directly, then a plot of the curve, then Profile.",
+          "interacts_with": [
+            "TemplateDescriptor"
           ]
         },
         "bUseTimeSlicing": {
@@ -49348,12 +49847,16 @@
         {
           "path": "node-library/staging/staging-spawn-skinned-meshes.md",
           "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-spawn-skinned-meshes"
+        },
+        {
+          "path": "node-library/staging/common-settings/smart-culling.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/utilities/staging-data-mesh-selector",
       "source": {
         "file": "PCGExCollections/Public/MeshSelectors/PCGExMeshSelectorStaged.h",
-        "hash": "9d8e957a17ca953fa9d1682a10bc0ebb277fac04"
+        "hash": "87cdc2e763fd64c4e4867fa8f3a8481249d6ee2f"
       }
     },
     "UPCGExMeshToClustersSettings": {
@@ -50009,6 +50512,169 @@
       "source": {
         "file": "PCGExElementsPaths/Public/Elements/Smoothing/PCGExMovingAverageSmoothing.h",
         "hash": "0fd96097e26eaa55d6e187e1fa49e06d4ff66ec4"
+      }
+    },
+    "UPCGExMutateExecutingComponentSettings": {
+      "id": "UPCGExMutateExecutingComponentSettings",
+      "name": "Mutate Executing Component",
+      "plugin": "PCGExtendedToolkit",
+      "module": "PCGExElementsBridges",
+      "classification": "node",
+      "covers": [
+        "FPCGExMutateExecutingComponentContext",
+        "FPCGExMutateExecutingComponentElement"
+      ],
+      "purpose": "Lets a graph carry the setup of the component that runs it. On each editor generation the node writes the settings switched on here onto the PCG component executing the graph, and adds or removes tags on that component and on the actor owning it, so assigning the graph to a new component is enough to configure it. It handles no data: it is ordered through its Execution Dependency pin, and its output pin exists to make other nodes run after it. What it edits is the setup saved with the level, so in a game world, Play In Editor included, and in a packaged build it does nothing.",
+      "situation": "A graph that depends on its component being set to Generate On Demand, flagged editor only, cut off from outside tracking or tagged a certain way, wherever the graph ends up assigned.",
+      "mechanism": {
+        "text": "One run compares each enabled setting and each tag list with what the component and its owner already hold, and writes only what differs: a generation that changes nothing leaves them clean, and one that changes something marks them modified, to be saved with the level. Component settings and component tags go to the original component, which for a partitioned component is the one placed in the level, the one its local components copy their settings from. Owner tags go to the actor of that original component. The node never reuses a cached result, so the comparison happens on every generation that reaches it. When the graph is not executed by a PCG component, nothing is written."
+      },
+      "pins": {
+        "inputs": [
+          {
+            "label": "Execution Dependency",
+            "note": "The engine's own dependency pin. Data wired here is never read: it orders the node after its source, and while the pin is required it also decides whether the node runs. With Always Execute on, the pin is optional and sits with the advanced pins.",
+            "required": "conditional",
+            "condition": "when Always Execute is off"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "A dependency-only pin that carries no data. Wire it into the Execution Dependency pin of whatever has to run after the component was written."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "bAlwaysExecute": {
+          "display": "Always Execute",
+          "type": "bool",
+          "tooltip": "Run on every generation, wired or not. Off: only runs once its Execution Dependency pin is wired. Always the opposite of Execution Dependency Required.",
+          "default": "false",
+          "semantics": "Off makes the Execution Dependency pin required. A wired node then follows its source: when that source is culled, by an inactive branch for instance, the node is culled with it, which makes the write conditional on the graph's own flow. On, the pin is optional and the node runs on every generation. The engine's Execution Dependency Required setting, in the node's advanced settings, is the same switch seen from the other side, and changing either one updates the other.",
+          "trap": "Off is the default, and a node with its Execution Dependency pin left unwired never runs. Nothing is logged: the component stays as it was."
+        },
+        "bRemoveValueTagsByKey": {
+          "display": "Remove Value Tags by Key",
+          "type": "bool",
+          "tooltip": "Removing `Key` also removes every `Key:Value` tag. Off: a removed tag must match exactly.",
+          "default": "true",
+          "overridable": true,
+          "semantics": "Applies to both remove lists. A removal written as `Key:Value` matches that one tag whichever way this is set; the setting only changes what a plain `Key` removes."
+        },
+        "GenerationTrigger": {
+          "display": "Generation Trigger",
+          "type": "EPCGExComponentGenerationTrigger",
+          "tooltip": "When enabled, sets the Generation Trigger. A component that generates at runtime is left alone.",
+          "default": "EPCGExComponentGenerationTrigger::GenerateOnDemand",
+          "enum": "EPCGExComponentGenerationTrigger",
+          "overridable": true,
+          "edit_condition": "bSetGenerationTrigger",
+          "semantics": "The choice is between Generate On Load and Generate On Demand. Generate At Runtime is not offered, and a component that generates at runtime keeps its trigger, because leaving runtime generation takes a cleanup this node does not perform; the log says so at Verbose level."
+        },
+        "bGenerateOnDropWhenOnDemand": {
+          "display": "Generate on Drop when on Demand",
+          "type": "bool",
+          "tooltip": "When enabled, sets whether a Generate On Demand component still generates when dropped in the level.",
+          "default": "true",
+          "overridable": true,
+          "edit_condition": "bSetGenerateOnDrop"
+        },
+        "bEditorOnly": {
+          "display": "Editor Only",
+          "type": "bool",
+          "tooltip": "When enabled, sets the Is Editor Only flag: an editor-only component is excluded from non-editor builds. On a partitioned component, each local component also gets it as it executes.",
+          "default": "true",
+          "overridable": true,
+          "edit_condition": "bSetEditorOnly",
+          "semantics": "The flag is written to the original component like the other settings. Local components copy the generation settings from their original and do not copy this one, so each local component of a partitioned generation receives it from its own run of the node."
+        },
+        "bOnlyTrackItself": {
+          "display": "Only Track Itself",
+          "type": "bool",
+          "tooltip": "When enabled, sets Only Track Itself: the component only refreshes on changes to its own owner.",
+          "default": "true",
+          "overridable": true,
+          "edit_condition": "bSetOnlyTrackItself",
+          "semantics": "On, a change to a tracked actor refreshes the component only when that actor is the component's own owner. That includes the notifications other actors send through Notify Tag Changes: a component set this way ignores them. Like Ignore Landscape Tracking, it is written to the original component alone, which is where the engine registers tracking, so on a partitioned component it covers every cell.",
+          "interacts_with": [
+            "bNotifyTagChanges",
+            "bIgnoreLandscapeTracking"
+          ]
+        },
+        "bIgnoreLandscapeTracking": {
+          "display": "Ignore Landscape Tracking",
+          "type": "bool",
+          "tooltip": "When enabled, sets Ignore Landscape Tracking: landscape changes no longer refresh the component. Off cannot restore tracking that the graph's own Ignore Landscape Tracking disables.",
+          "default": "true",
+          "overridable": true,
+          "edit_condition": "bSetIgnoreLandscapeTracking",
+          "semantics": "The engine ignores landscape changes as soon as either the component or its graph asks for it, so the value written here only decides the outcome on a graph that leaves its own Ignore Landscape Tracking off."
+        },
+        "AddComponentTags": {
+          "display": "Add Component Tags",
+          "type": "FString",
+          "tooltip": "Comma separated tags added to the component's tags. `Key:Value` replaces the tags sharing its key.",
+          "default": "TEXT(\"\")",
+          "overridable": true,
+          "semantics": "A plain tag is added once. A `Key:Value` entry keeps one value per key: it takes the place of the first tag carrying that key, and every other tag with the key is removed, so running again with a new value updates the tag where it stood. Tags that neither list names stay where they are, in their order."
+        },
+        "RemoveComponentTags": {
+          "display": "Remove Component Tags",
+          "type": "FString",
+          "tooltip": "Comma separated tags removed from the component's tags. A tag also in Add Component Tags is kept.",
+          "default": "TEXT(\"\")",
+          "overridable": true
+        },
+        "AddOwnerTags": {
+          "display": "Add Owner Tags",
+          "type": "FString",
+          "tooltip": "Comma separated tags added to the owning actor's Tags. `Key:Value` replaces the tags sharing its key.",
+          "default": "TEXT(\"\")",
+          "overridable": true,
+          "semantics": "Follows the rules of Add Component Tags, on the Tags of the actor owning the original component. Those are the tags actor selection filters on, in vanilla nodes and in **Actor Selection Details** alike, which is how other graphs find this actor."
+        },
+        "RemoveOwnerTags": {
+          "display": "Remove Owner Tags",
+          "type": "FString",
+          "tooltip": "Comma separated tags removed from the owning actor's Tags. A tag also in Add Owner Tags is kept.",
+          "default": "TEXT(\"\")",
+          "overridable": true
+        },
+        "bNotifyTagChanges": {
+          "display": "Notify Tag Changes",
+          "type": "bool",
+          "tooltip": "When a tag changed, notify PCG components tracking the owner so they refresh; never this component. Two components on one actor that undo each other's tags refresh each other on every generation.",
+          "default": "true",
+          "advanced": true,
+          "semantics": "The notification goes out on a generation that changed a tag, and on no other. It reaches the components that track the owner, through an actor selection by tag for instance. When component tags alone changed, the other PCG components of the same actor are not refreshed by it. Nothing is sent for the PCG World Actor, whose changes PCG tracking ignores, or while the owner is still registering its components."
+        }
+      },
+      "inherits": [
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "style": "info",
+          "text": "Every component setting sits behind the checkbox on its row, off by default: unchecked, the node leaves that setting as it finds it. The tag lists have no checkbox, and an empty list changes nothing.",
+          "anchor": "mechanism"
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-pcgex/odd-jobs.md#reading-from-the-level",
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs#reading-from-the-level"
+        },
+        {
+          "path": "node-library/common-settings/actor-selection-details.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/common-settings/actor-selection-details"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/mutate-executing-component",
+      "source": {
+        "file": "PCGExElementsBridges/Public/Elements/PCGExMutateExecutingComponent.h",
+        "hash": "0f9110be38cd2dd877828285a52bac988b253a4e"
       }
     },
     "UPCGExNearestPointCheckFilterProviderSettings": {
@@ -54964,6 +55630,180 @@
       "source": {
         "file": "PCGExElementsPaths/Public/Elements/Orient/PCGExOrientWeighted.h",
         "hash": "e5a3d20ce69536d1de9429745ee9d55aed162d89"
+      }
+    },
+    "UPCGExPackActorDataSettings": {
+      "id": "UPCGExPackActorDataSettings",
+      "name": "Pack Actor Data",
+      "plugin": "PCGExtendedToolkit",
+      "module": "PCGExElementsMeta",
+      "classification": "node",
+      "covers": [
+        "UPCGExCustomActorDataPacker"
+      ],
+      "purpose": "Runs a Blueprint of your own against the actor each point references, and lets it write whatever it reads back onto that point. The Blueprint declares its output attributes once and then fills them per actor, so the node covers the cases the fixed actor-property nodes do not: values behind a function call, values spread across several components, values that need a component spawned to exist at all. Points whose reference does not resolve are dropped by default.",
+      "situation": "Points carrying actor references whose interesting values are not plain properties, or are not on the actor itself.",
+      "mechanism": {
+        "text": "Points in, the same points out minus the ones dropped, plus whatever attributes the packer declared. Each point's actor reference is resolved once, the packer's initialisation runs once for the whole dataset and declares the output attributes with their defaults, and then its per-entry step runs once per point with that point's actor. A packer that spawns components runs its per-entry step on the game thread instead of in parallel, which is what the toggle on the packer is for."
+      },
+      "off_label": [
+        {
+          "claim": "A packer that reads nothing and only spawns components turns the node into a component-attachment pass: the points come through unchanged and the work lands on the actors.",
+          "grounded_in": "AddComponent reclaims or creates the component and attaches it through the context's managed components during ProcessEntry, independently of anything the write buffers hold"
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "Targets",
+            "note": "The points carrying actor references.",
+            "required": "always"
+          },
+          {
+            "label": "Overrides : Packer",
+            "note": "Attribute-set overrides for the packer's own properties.",
+            "required": "optional"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "Out",
+            "note": "The same points, carrying whatever the packer wrote."
+          },
+          {
+            "label": "AttributeSet",
+            "note": "Declared as an advanced pin and never fed: the node stages nothing to it, so nothing arrives here."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "ActorReferenceAttribute": {
+          "display": "Actor Reference Attribute",
+          "type": "FName",
+          "tooltip": "Actor reference",
+          "default": "FName(TEXT(\"ActorReference\"))",
+          "overridable": true,
+          "semantics": "Read as a soft object path per point and consumed, so it is a candidate for cleanup once the node has run. A dataset missing it entirely is warned about once and passes through with nothing packed.",
+          "interacts_with": [
+            "bOmitUnresolvedEntries"
+          ]
+        },
+        "TargetActor": {
+          "display": "Target Actor",
+          "type": "TSoftObjectPtr<AActor>",
+          "tooltip": "Actor handed to the packer as its Target Actor. Left empty, it is the actor owning the PCG component.",
+          "overridable": true,
+          "semantics": "Readable in the packer from `Initialize` onward. Nothing lands on it unless the packer puts it there: `Add Component` attaches to whichever actor it is given, so passing the packer's `Target Actor` gathers the spawned components on that one actor instead of on the actors the points reference. It is resolved once per execution, the same for every input, and a reference to an actor that is not loaded falls back to the default with nothing to say so. On a partitioned graph the default is the partition actor of the cell being generated.",
+          "interacts_with": [
+            "Packer"
+          ]
+        },
+        "Packer": {
+          "display": "Packer",
+          "type": "TObjectPtr<UPCGExCustomActorDataPacker>",
+          "tooltip": "Builder instance.",
+          "overridable": true,
+          "inlined_in_panel": true,
+          "semantics": "The Blueprint class doing the work, instanced on the node so each placement carries its own settings. Its display name becomes the node's subtitle, which is how a graph holding several of these stays readable. Nothing is selected on a fresh node, and the run stops until one is.",
+          "interacts_with": [
+            "bQuietUninitializedPackerWarning"
+          ]
+        },
+        "bOmitUnresolvedEntries": {
+          "display": "Omit Unresolved Entries",
+          "type": "bool",
+          "tooltip": "Skip entries where the actor reference could not be resolved.",
+          "default": "true",
+          "semantics": "Applied after the packer has run, so unresolved points are removed rather than skipped. Turn it off and they stay, carrying the declared attributes at the defaults the initialisation step gave them.",
+          "interacts_with": [
+            "bOmitEmptyOutputs"
+          ]
+        },
+        "bOmitEmptyOutputs": {
+          "display": "Omit Empty Outputs",
+          "type": "bool",
+          "tooltip": "Skip outputting empty data collections.",
+          "default": "true",
+          "semantics": "Governs what happens to a dataset the previous toggle emptied: with it on the dataset disappears from the output rather than arriving with no points.",
+          "interacts_with": [
+            "bOmitUnresolvedEntries"
+          ]
+        },
+        "bTrackActors": {
+          "display": "Track Actors",
+          "type": "bool",
+          "tooltip": "When enabled, will track referenced actors and trigger a graph regeneration when their properties change.",
+          "default": "true",
+          "semantics": "Does two things at once. It registers the referenced actors so that editing one of them regenerates the graph, and it wraps the packing pass so the node's own writes to those actors do not count as a change and set off a loop."
+        },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "tooltip": "Editor only. A tracked actor's edit refreshes just the partition cells its bounds overlap, not every cell. A cell whose points reference an actor outside its own bounds then stays stale until it next regenerates.",
+          "default": "false",
+          "edit_condition": "bTrackActors",
+          "semantics": "Each referenced actor is tracked on its own, so with this on an edit to one of them regenerates the partition cells that actor's bounds overlap, where it is now and where it was before a move, instead of every cell.",
+          "trap": "A point can reference an actor anywhere in the level: a cell whose points name an actor outside its own bounds is not regenerated when that actor changes. An actor with no primitive component has no bounds for the limit to test, so editing one is not a reliable refresh while this is on.",
+          "interacts_with": [
+            "bTrackActors"
+          ]
+        },
+        "bQuietUninitializedPackerWarning": {
+          "display": "Quiet Uninitialized Packer Warning",
+          "type": "bool",
+          "tooltip": "If enabled, will turn off uninitialized packer warning.",
+          "default": "false",
+          "advanced": true,
+          "semantics": "The warning it silences fires when the packer's initialisation reports failure, which is what an unimplemented initialisation step does. A packer that genuinely declares nothing is the case this exists for.",
+          "interacts_with": [
+            "Packer"
+          ]
+        }
+      },
+      "inherits": [
+        "UPCGExPointsProcessorSettings",
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "style": "warning",
+          "text": "Output attributes have to be declared during the packer's initialisation step, before any actor is read. A write naming an attribute that was never declared has no buffer to reach and is dropped, so a value that never appears on the points is usually a missing declaration rather than a failed read.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "danger",
+          "text": "Spawning components from the per-entry step needs `Execute On Main Thread` on the packer. Without it the attachment call refuses outright and logs, because instantiating and attaching a component off the game thread is not safe.",
+          "anchor": "Packer"
+        },
+        {
+          "style": "warning",
+          "text": "On a regeneration, `Add Component` hands back the component the same call created last time. Its tags, transform and material overrides are cleared and every other property is as the packer left it, so a packer has to set every property it relies on each time it runs.",
+          "anchor": "Packer"
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-pcgex/odd-jobs.md",
+          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/odd-jobs"
+        },
+        {
+          "path": "node-library/metadata/keys/pack-actor-data/creating-a-custom-actor-data-packer.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/pack-actor-data/creating-a-custom-actor-data-packer"
+        },
+        {
+          "path": "node-library/metadata/keys/get-properties-data.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/get-properties-data"
+        },
+        {
+          "path": "node-library/metadata/keys/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/metadata/keys/pack-actor-data",
+      "source": {
+        "file": "PCGExElementsMeta/Public/Elements/PCGExPackActorData.h",
+        "hash": "4715dc5f9255574365e13b5592c0662b4ad62ac5"
       }
     },
     "UPCGExPackClustersSettings": {
@@ -60339,7 +61179,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/output/staging-spline-mesh",
       "source": {
         "file": "PCGExCollections/Public/Elements/PCGExStagingSplineMesh.h",
-        "hash": "ce44be58d88776a28dd874ede3a273161f8855e2"
+        "hash": "9f7733fc79376844ee288dba2f326a611e6a8764"
       }
     },
     "UPCGExPathSplineMeshSimpleSettings": {
@@ -60929,7 +61769,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/paths/output/path-spline-mesh-simple",
       "source": {
         "file": "PCGExElementsPaths/Public/Elements/PCGExPathSplineMeshSimple.h",
-        "hash": "1cfe88240a1ceb2494b295db78f6fea2729968e6"
+        "hash": "6fca21904514dcb4575d665f4da049b868b56bd7"
       }
     },
     "UPCGExPathStitchSettings": {
@@ -61916,8 +62756,8 @@
       },
       "off_label": [
         {
-          "claim": "In external mode the shared mesh collection is an ordinary Mesh Collection asset you can open. A category set on one of its rows survives re-exports, even when the row's tags change, so a captured level's meshes only have to be sorted into categories once. Tags and property overrides do not survive: both are re-derived on every export, the tags from the source actors and their mesh components, so a tag typed onto a shared row is gone after the next rebuild. Tag the source instead.",
-          "grounded_in": "CompactSharedSlot carries Category and EntryId from the previous row a merged group Equals, and from the row the slot policy's IsSuccessor accepts when nothing matches exactly; it never carries PropertyOverrides. The mesh policy's Equals includes the tag set and its IsSuccessor ignores it, and UPCGExMeshExportHandler builds each contribution's tags from the actor's effective tags plus the component's authored tags, so a merged row's tags always come from the contributions. ExternalizeSlotCollectionsFor renames each shared slot's collection out as a standalone asset."
+          "claim": "In external mode the shared mesh collection is an ordinary Mesh Collection asset you can open. A category set on one of its rows survives re-exports, even when the row's tags change, and so does Allow Smart Culling, so a captured level's meshes only have to be sorted into categories, or kept out of smart culling, once. Tags and property overrides do not survive: both are re-derived on every export, the tags from the source actors and their mesh components, so a tag typed onto a shared row is gone after the next rebuild. Tag the source instead.",
+          "grounded_in": "CompactSharedSlot carries Category and EntryId from the previous row a merged group Equals, and from the row the slot policy's IsSuccessor accepts when nothing matches exactly, and at both places calls the policy's CarryUserAuthored, which the mesh policy uses to copy bAllowSmartCulling and which neither test compares; it never carries PropertyOverrides. The mesh policy's Equals includes the tag set and its IsSuccessor ignores it, and UPCGExMeshExportHandler builds each contribution's tags from the actor's effective tags plus the component's authored tags, so a merged row's tags always come from the contributions. ExternalizeSlotCollectionsFor renames each shared slot's collection out as a standalone asset."
         },
         {
           "claim": "Point one row at a level and turn External Storage on, and the shared mesh collection that falls out is a deduplicated inventory of every mesh that level used, authored without typing a mesh list.",
@@ -62077,7 +62917,7 @@
               "tooltip": "Root actor whose attached subtree is exported (used when Source == Actor). Its level must not be World Partition: a closed partitioned level cannot be read."
             }
           ],
-          "semantics": "Source decides what a row stages, and the modes have little in common. Data Asset points at a finished PCG data asset and generates nothing: the row stages that asset's path and the combined bounds of its spatial data. Level points at a world, and every staging rebuild loads it, hands its persistent level to the exporter, and replaces the row's generated asset with a fresh one, so the row stages the generated asset instead. Actor points at one actor placed in a level and exports everything attached under it, the members of any group actor among them, as if that subtree were a level of its own: the actor itself is never an entry, and its own meshes or splines come out only when it is tagged `StaticClassifyMesh` or `StaticClassifySpline`, a group actor is refused as the root, and every point comes out relative to the actor's full transform, scale included, so the arrangement carries no trace of where it stood. Both exporting modes also scan the exported actors for socket-provider actors and bake what they find as managed sockets on the row, in the same frame as the points. An Actor row reports no source level of its own, so tooling that reads levels out of a collection's rows treats its host level as a container and never as content. Switching a row back to Data Asset discards its generated asset and everything captured with it. On the grid, a Level row shows the level's captured thumbnail when the level has one, and the export's render otherwise. A row flagged as a sub-collection ignores Source and accepts a collection of any type, not only another PCGDataAsset Collection.",
+          "semantics": "Source decides what a row stages, and the modes have little in common. Data Asset points at a finished PCG data asset and generates nothing: the row stages that asset's path and the combined bounds of its spatial data. Level points at a world, and every staging rebuild loads it, hands its persistent level to the exporter, and replaces the row's generated asset with a fresh one, so the row stages the generated asset instead. Actor points at one actor placed in a level and exports everything attached under it, the members of any group actor among them, as if that subtree were a level of its own: the actor itself is never an entry, and its own meshes or splines come out only when it is tagged `StaticClassifyMesh` or `StaticClassifySpline`, a group actor is refused as the root, and every point comes out relative to the actor's full transform, scale included, so the arrangement carries no trace of where it stood. A further value, Provided, is never offered in the picker. It marks a row whose owner exports an actor's attached subtree into it, the way an Actor row is exported, with no source for the row itself to resolve: a staging rebuild restages the export the row already holds instead of making a new one, the row reports no source asset, and its owner alone decides when the export is out of date. On the grid such a row's source reads Provided. Both exporting modes also scan the exported actors for socket-provider actors and bake what they find as managed sockets on the row, in the same frame as the points. An Actor row reports no source level of its own, so tooling that reads levels out of a collection's rows treats its host level as a container and never as content. Switching a row back to Data Asset discards its generated asset and everything captured with it. On the grid, a Level row shows the level's captured thumbnail when the level has one, and the export's render otherwise. A row flagged as a sub-collection ignores Source and accepts a collection of any type, not only another PCGDataAsset Collection.",
           "trap": "Source defaults to Level, so a row added by hand starts pointing at a world and shows no Data Asset field until Source is switched.",
           "interacts_with": [
             "LevelExporter",
@@ -62112,6 +62952,11 @@
         {
           "style": "warning",
           "text": "## A copied row starts from nothing\n\nGrid Duplicate, a drag from another collection, an Omni merge, variant seeding and the details panel's Duplicate and Paste all detach the copy from its original, so a copied Level or Actor row re-exports on its own instead of pointing into the original's export. Rows saved before this could hold a slot collection, an export or an external package in common, and the last row to rebuild took the shared object over. Such a collection is repaired on its next editor re-stage: the rows that did not own the state drop it, with one warning each naming what was dropped, and re-export. Save the collection to keep the repair; until then the warning returns on every rebuild.",
+          "anchor": "Entries"
+        },
+        {
+          "style": "info",
+          "text": "## A Provided row belongs to whoever filled it\n\nA row whose source reads Provided was written by the asset that owns the collection, which exported an actor subtree into the row and does so again whenever it judges the row out of date. There is nothing to pick on it, and a change made to it by hand lasts only until its owner writes the row again. Like Level and Actor rows, it only stages in a host that runs the export machinery. Valency's Module Library asset fills the rows of its assembly modules this way.",
           "anchor": "Entries"
         },
         {
@@ -62153,7 +62998,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/pcg-data-asset-collection",
       "source": {
         "file": "PCGExCollections/Public/Collections/PCGExPCGDataAssetCollection.h",
-        "hash": "3cdc1b8188d4cffbdcfc3dde66723c5f98817652"
+        "hash": "4be2b79cb41ec42c204aa53b73e9ea9e15facd05"
       }
     },
     "UPCGExPCGDataAssetLoaderSettings": {
@@ -63438,6 +64283,116 @@
       "source": {
         "file": "PCGExElementsSpatial/Public/Elements/PCGExPointsToBounds.h",
         "hash": "cfd4ca2379b1e61e832753c7ef5348b4c4495e18"
+      }
+    },
+    "UPCGExPointsToTextureFrameSettings": {
+      "id": "UPCGExPointsToTextureFrameSettings",
+      "name": "Points to Texture Frame",
+      "plugin": "PCGExtendedToolkit",
+      "module": "PCGExElementsSpatial",
+      "classification": "node",
+      "purpose": "Built for one job: generating a texture on the GPU that has to fit PCG point data, such as a sampled spline or a scatter of points, before it is written to the landscape as a patch. A texture generator has to be told its transform and its element count per side; this node derives both from the points, so the texture is laid over them as tightly as their shape allows and its texels are spent where the data is. Several inputs are fitted together, as one frame.",
+      "situation": "A patch generated on the GPU from a sampled spline or a set of points, where the texture should cover that data and little else.",
+      "mechanism": {
+        "text": "One execution reads every point on the input and outputs single-row attribute sets, one value each. The rectangle is fitted in the XY plane and turned to the points, keeping the orientation closest to world X; its size then comes from the point bounds along those axes, plus Bounds Expansion. The transform holds the rectangle's center, its yaw, and half its size as scale, which is how PCG texture data maps a texture onto the world. No points, or a rectangle left with no area, outputs nothing."
+      },
+      "off_label": [
+        {
+          "claim": "The frame is an oriented bounding rectangle like any other: TextureTransform can drive anything that takes a transform to place or size something over a set of points.",
+          "grounded_in": "PCGExPointsToTextureFrame::StageValue writes the transform as a plain single-row attribute set, and nothing ties it to a texture consumer."
+        }
+      ],
+      "pins": {
+        "inputs": [
+          {
+            "label": "In",
+            "note": "Points to frame. Every input lands in the same single frame.",
+            "required": "always"
+          }
+        ],
+        "outputs": [
+          {
+            "label": "NumElementsX",
+            "note": "Attribute set holding one integer, in an attribute named after the pin: the element count along the frame's X axis."
+          },
+          {
+            "label": "NumElementsY",
+            "note": "The same, along the frame's Y axis."
+          },
+          {
+            "label": "TextureTransform",
+            "note": "Attribute set holding one transform: the frame's center, its yaw, and half its size as scale."
+          }
+        ],
+        "dynamic": null
+      },
+      "settings": {
+        "BoundsSource": {
+          "display": "Bounds Source",
+          "type": "EPCGExPointBoundsSource",
+          "tooltip": "Point bounds the frame has to contain. The orientation of the frame is fitted on point positions alone.",
+          "default": "EPCGExPointBoundsSource::ScaledBounds",
+          "enum": "EPCGExPointBoundsSource",
+          "overridable": true
+        },
+        "BoundsExpansion": {
+          "display": "Bounds Expansion",
+          "type": "FVector2D",
+          "tooltip": "World units added to each side of the fitted rectangle, along its own axes. Negative values inset.",
+          "default": "FVector2D::ZeroVector",
+          "overridable": true
+        },
+        "Aspect": {
+          "display": "Aspect",
+          "type": "EPCGExTextureFrameAspect",
+          "tooltip": "Shape of the frame, and how the element counts are shared between its sides.",
+          "default": "EPCGExTextureFrameAspect::BestFit",
+          "enum": "EPCGExTextureFrameAspect",
+          "overridable": true,
+          "semantics": "Without `Desired Texel Size`, Best Fit changes the element counts and leaves the frame alone, and Square changes the frame and leaves the counts alone. With it, each side's count comes from the texel size, and the frame, squared first under Square, grows around its center to whole texels."
+        },
+        "MaxElements": {
+          "display": "Max Elements",
+          "type": "int32",
+          "tooltip": "Element count of the frame's longest side; with Desired Texel Size, the most a side can get.",
+          "default": "512",
+          "overridable": true,
+          "semantics": "A texture patch has the resolution of the texture it is written from, so this is also the resolution of the landscape edit along the frame's long side, or the most it can reach while `Desired Texel Size` is on."
+        },
+        "DesiredTexelSize": {
+          "display": "Desired Texel Size",
+          "type": "double",
+          "tooltip": "When enabled, the world size of a texel: each side gets the count it needs and the frame grows to whole texels. Texels get coarser when the long side would need more than Max Elements.",
+          "default": "50",
+          "overridable": true,
+          "edit_condition": "bDesiredTexels"
+        }
+      },
+      "inherits": [
+        "UPCGExSettings"
+      ],
+      "hints": [
+        {
+          "anchor": "whats_it_for",
+          "style": "info",
+          "text": "Writing the patch is the job of the PCGEx + Landscape plugin, which this node does not need. In its book, [Frames and Placements](https://pcgex.gitbook.io/pcgex/landscape/working-with-landscape/frames-and-placements) follows the frame from here to the patch, and [Write Landscape Texture Patches](https://pcgex.gitbook.io/pcgex/landscape/node-library/write-landscape-texture-patches) is the node that writes the texture."
+        },
+        {
+          "anchor": "pins",
+          "style": "warning",
+          "text": "The outputs are named after the texture generator overrides they feed, on the stock Custom HLSL node and on Kweave's [HLSL](https://pcgex.gitbook.io/pcgex/kweave/node-library/hlsl) node alike: `Num Elements X`, `Num Elements Y` and `Texture Transform`. The generator ignores a wired `Texture Transform` while its `Override Texture Transform` is off, and lays the texture over the bounds the graph executes in."
+        }
+      ],
+      "related": [
+        {
+          "path": "node-library/transform/modify/points-to-bounds.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/modify/points-to-bounds"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/transform/analyze/points-to-texture-frame",
+      "source": {
+        "file": "PCGExElementsSpatial/Public/Elements/Bounds/PCGExPointsToTextureFrame.h",
+        "hash": "e9876c57570e2689d293aa3de076484e027c8b7b"
       }
     },
     "UPCGExPreloadResourcesSettings": {
@@ -73891,7 +74846,7 @@
         },
         {
           "style": "warning",
-          "text": "Three selectors ignore the seed by construction: Selector : Interleaved reads point order, Selector : Noise Field reads world position, Selector : Closest Match is a pure nearest-value match. Asking one of them again with a different seed returns the same entry, so wrapping one spends the whole attempt budget and changes nothing.",
+          "text": "Some selectors ignore the seed by construction: Selector : Interleaved reads point order, Selector : Noise Field reads world position, and Selector : Rule-Based under the First pick or the Nearest pick's Best pool reads neither seed nor weight. Asking one of them again with a different seed returns the same entry, so wrapping one spends the whole attempt budget and changes nothing.",
           "anchor": "pins"
         },
         {
@@ -74169,7 +75124,7 @@
         },
         {
           "style": "warning",
-          "text": "Selector : Best Fit and Selector : Closest Match do not decline point by point. Either one answers for every point as soon as its category holds anything it can use, so a chain reading Best Fit then Classic never reaches the Classic child. Their fall-through happens once, at initialization, when the category holds nothing scorable and the child leaves the chain entirely. Per-point fall-through comes from the selectors that gate on the point's own values: Range-Based when no range contains them, Curve-Remapped Weight when every curve is at or below zero at that point's driver, Density-Weighted set to skip out-of-range points, Quota set to skip on exhaustion, and Classic in Indexed mode with Index Safety on Ignore and an index out of bounds.",
+          "text": "Selector : Best Fit does not decline point by point: it answers for every point as soon as its category holds anything it can score, so a chain reading Best Fit then Classic never reaches the Classic child. Its fall-through happens once, at initialization, when the category holds nothing scorable and the child leaves the chain entirely. Selector : Rule-Based behaves the same when it has no compare, range or curve rule, since nearest rules never empty the candidates. Per-point fall-through comes from the selectors that gate on the point's own values: Rule-Based when its compare, range and curve rules leave nothing at that point, Density-Weighted set to skip out-of-range points, Quota set to skip on exhaustion, and Classic in Indexed mode with Index Safety on Ignore and an index out of bounds.",
           "anchor": "mechanism"
         },
         {
@@ -74305,250 +75260,6 @@
       "source": {
         "file": "PCGExCollections/Public/Selectors/PCGExSelectorClassic.h",
         "hash": "7e6450365f68504e1974b4608398eb3e57518464"
-      }
-    },
-    "UPCGExSelectorClosestMatchFactoryProviderSettings": {
-      "id": "UPCGExSelectorClosestMatchFactoryProviderSettings",
-      "name": "Selector : Closest Match",
-      "category": "Selector",
-      "plugin": "PCGExtendedToolkit",
-      "module": "PCGExCollections",
-      "classification": "provider",
-      "covers": [
-        "UPCGExSelectorClosestMatchFactoryData"
-      ],
-      "purpose": "Answers the per-point pick by matching values. Each axis pairs a property declared on the collection with an attribute on the point, and the entry whose values sit closest to the point's own wins outright: no pool, no roll, no seed. Axes stack and carry their own weights, so one pick can answer to a cost, a footprint and a biome name at once. It produces a factory on the Selector pin, consumed by Staging : Distribute and Staging : Spline Mesh.",
-      "situation": "Points already carrying the values that should decide their asset, and a collection whose entries declare properties of the same name.",
-      "mechanism": {
-        "text": "The consumer runs this factory once per point and records the entry it returns, so the point count stays the consumer's business and the factory only decides which entry. Every entry in the scoped category is scored: each axis contributes the distance between the point's attribute value and the entry's property value, multiplied by that axis's weight, and the per-axis distances sum into one number per entry. The lowest total wins, and the seed takes no part, so the same values always return the same entry. Candidacy is settled before any scoring, and an entry that cannot produce a value for every configured axis is never scored. When Selector Modifier : Quota wraps it, the nearest entry that still has capacity wins instead."
-      },
-      "off_label": [
-        {
-          "claim": "An axis at Weight 0 stops contributing to the score and keeps contributing to candidacy, which makes it a presence gate: the pick is restricted to entries that declare the named property, decided entirely by the remaining axes. The point attribute still has to be readable, since an axis that cannot read it drops out and takes the gate with it for that dataset.",
-          "grounded_in": "Weight multiplies the accumulated distance in TPCGExClosestMatchAxisEvaluator::Accumulate, while the ValidEntryIndices build in UPCGExSelectorClosestMatchFactoryData::BuildSharedData ignores Weight entirely"
-        },
-        {
-          "claim": "A name, string or asset-path axis scores zero on a match and its full weight on a mismatch, so weighting it above the largest total any numeric axis can reach turns it into a hard partition: the name decides which entries stay eligible, and the numeric axes choose among them.",
-          "grounded_in": "FTypeOps MatchScore returns 0.0 or 1.0 for FName, FString, FSoftObjectPath and FSoftClassPath, routed through PCGExClosestMatch::Distance and scaled by the axis weight"
-        }
-      ],
-      "pins": {
-        "inputs": [],
-        "outputs": [
-          {
-            "label": "Selector",
-            "note": "The factory this node produces. Wire it into the Selector pin on Staging : Distribute or Staging : Spline Mesh, or into the Selector pin of a selector modifier; the consumer runs it once per point to decide that point's entry."
-          }
-        ],
-        "dynamic": null
-      },
-      "settings": {
-        "Config": {
-          "display": "Config",
-          "type": "FPCGExSelectorClosestMatchConfig",
-          "tooltip": "Selector-specific configuration.",
-          "overridable": true,
-          "fields": [
-            {
-              "name": "Axes",
-              "display": "Axes",
-              "type": "TArray<FPCGExSelectorClosestMatchAxis>",
-              "tooltip": "One or more axes summed (with weights) into the per-entry distance score."
-            }
-          ],
-          "inlined_in_panel": true
-        },
-        "BaseConfig": {
-          "display": "Base Config",
-          "type": "FPCGExSelectorFactoryBaseConfig",
-          "tooltip": "Shared distribution configuration (seed, entry distribution, categories).",
-          "overridable": true,
-          "see": "FPCGExSelectorFactoryBaseConfig",
-          "inlined_in_panel": true,
-          "semantics": "Category scoping decides the candidate list before anything is compared, so closest always means closest within the category, never within the collection. Entry-side values, and the range Normalize measures them against, are captured per collection and category, so a per-point category attribute gives each category its own scale.",
-          "interacts_with": [
-            "Axes"
-          ]
-        }
-      },
-      "inherits": [
-        "UPCGExSelectorFactoryProviderSettings",
-        "UPCGExFactoryProviderSettings",
-        "UPCGExSettings"
-      ],
-      "hints": [
-        {
-          "style": "warning",
-          "text": "Ties go to the entry authored earliest in the category, every time, because nothing rolls to break them. Distances over floats rarely tie, but equality axes tie constantly and coarse integer values tie often, so a configuration whose axes cannot separate two entries collapses onto one of them across the whole dataset.",
-          "anchor": "mechanism"
-        },
-        {
-          "style": "warning",
-          "text": "Normalize is type-gated. It remaps float, double, vector and rotator axes; integer, boolean, quaternion, name, string and asset-path axes use raw distance whatever the toggle reads. Left enabled on one of those, it looks like it is balancing units while nothing is being remapped. It also steps aside when either side's observed values collapse onto a single value, falling back to raw distance for that axis; on vectors and rotators the collapse is per component, so a flat component contributes nothing while the others still remap.",
-          "anchor": "Axes"
-        },
-        {
-          "style": "warning",
-          "text": "Normalize maps each side by the range it actually observes, and the point side's range comes from the dataset being staged. Splitting one point set in two and staging the halves separately renormalizes each half against its own spread, so identical points can come out holding different entries.",
-          "anchor": "Axes"
-        },
-        {
-          "style": "info",
-          "text": "The two failure surfaces read differently. A property name the collection does not declare, or one typed as a transform, disables that axis quietly at the collection side. An attribute the dataset cannot supply warns and names the axis by its position in the list. When nothing survives at all, the consumer reports a missing input pointing at the axis property names and types.",
-          "anchor": "Axes"
-        }
-      ],
-      "related": [
-        {
-          "path": "working-with-pcgex/asset-staging/selecting-entries.md",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/selecting-entries"
-        },
-        {
-          "path": "working-with-pcgex/asset-staging/collection-properties.md",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/collection-properties"
-        },
-        {
-          "path": "node-library/staging/staging-distribute.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-distribute"
-        }
-      ],
-      "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-closest-match",
-      "source": {
-        "file": "PCGExCollections/Public/Selectors/PCGExSelectorClosestMatch.h",
-        "hash": "2fbf8dad02695528daea3f958ec4ecb7af1b98de"
-      }
-    },
-    "UPCGExSelectorCurveRemappedFactoryProviderSettings": {
-      "id": "UPCGExSelectorCurveRemappedFactoryProviderSettings",
-      "name": "Selector : Curve-Remapped Weight",
-      "category": "Selector",
-      "plugin": "PCGExtendedToolkit",
-      "module": "PCGExCollections",
-      "classification": "provider",
-      "covers": [
-        "UPCGExSelectorCurveRemappedFactoryData"
-      ],
-      "purpose": "Answers the per-point pick with a gradient. Each entry carries its own float curve as a collection property, the curve is evaluated at a value read from the point, and the height it returns is that entry's likelihood there. A curve at or below zero drops the entry, so the same curves that shape the odds also declare the band each entry is eligible in. It produces a factory on the Selector pin, consumed by Staging : Distribute and Staging : Spline Mesh.",
-      "situation": "Points carrying one measured value, and a collection whose entries should take over from one another across that value's range.",
-      "mechanism": {
-        "text": "The consumer runs this factory once per point and records the entry it returns. Candidates are the entries of the scoped category that resolve the named Float Curve property, and an entry resolving none never enters the pool whatever its weight. For a point, one driver value is read, every candidate's own curve is evaluated at it, and those heights are the weights of a single weighted roll, so the collection redistributes itself continuously as the driver moves. A height at or below zero removes its entry from the roll instead of making it unlikely, which is what lets one authored curve carry both the weighting and the eligibility band. When no candidate has a positive height at that value, the point gets no pick."
-      },
-      "off_label": [
-        {
-          "claim": "Set Time Source to a constant and the curve family becomes a global mix control: every point reads the same driver, so one value re-weights the whole dataset at once and stepping it walks the collection through the transitions the curves describe.",
-          "grounded_in": "TimeGetter->IsConstant() branch in FPCGExEntryCurveRemappedPickerOp::OnInitForData, where the effective-weight table is point-invariant and the same roll table serves every point"
-        },
-        {
-          "claim": "With Multiply by Entry Weight off and curves authored as flat plateaus, the response carries no magnitude, and the pick becomes a uniform roll among whichever entries are eligible at that driver value: a per-entry eligibility mask with no weighting in it.",
-          "grounded_in": "EffectiveWeight returning max(0, Curve(t)) unmultiplied, fed to RollWeightedStreaming, which is a uniform roll when every surviving weight is equal"
-        }
-      ],
-      "pins": {
-        "inputs": [],
-        "outputs": [
-          {
-            "label": "Selector",
-            "note": "The factory this node produces. Wire it into the Selector pin on Staging : Distribute or Staging : Spline Mesh, or into the Selector pin of a selector modifier; the consumer runs it once per point to decide that point's entry."
-          }
-        ],
-        "dynamic": null
-      },
-      "settings": {
-        "Config": {
-          "display": "Config",
-          "type": "FPCGExSelectorCurveRemappedConfig",
-          "tooltip": "Selector-specific configuration.",
-          "overridable": true,
-          "fields": [
-            {
-              "name": "CurvePropertyName",
-              "display": "Curve Property Name",
-              "type": "FName",
-              "tooltip": "Name of the collection property (Float Curve type) supplying each entry's response curve.",
-              "default": "NAME_None"
-            },
-            {
-              "name": "TimeSource",
-              "display": "Time Source",
-              "type": "FPCGExInputShorthandSelectorDouble",
-              "tooltip": "Per-point time value the curves are sampled at. Out-of-range values follow the curve's own extrapolation (clamped for LUT mode).",
-              "default": "FPCGExInputShorthandSelectorDouble(FName(\"$Density\"), 1.0, true)"
-            },
-            {
-              "name": "bMultiplyByEntryWeight",
-              "display": "Multiply by Entry Weight",
-              "type": "bool",
-              "tooltip": "If enabled, the curve response is multiplied by the entry's authored Weight; otherwise the curve alone drives probability.",
-              "default": "true"
-            },
-            {
-              "name": "CurveLookup",
-              "display": "Curve Lookup",
-              "type": "FPCGExCurveLookupDetails",
-              "tooltip": "Curve evaluation strategy (direct rich-curve eval vs baked lookup table).",
-              "default": "FPCGExCurveLookupDetails(EPCGExCurveLUTMode::Lookup, 64)"
-            }
-          ],
-          "inlined_in_panel": true
-        },
-        "BaseConfig": {
-          "display": "Base Config",
-          "type": "FPCGExSelectorFactoryBaseConfig",
-          "tooltip": "Shared distribution configuration (seed, entry distribution, categories).",
-          "overridable": true,
-          "see": "FPCGExSelectorFactoryBaseConfig",
-          "inlined_in_panel": true,
-          "semantics": "Category scoping settles the candidate list before any curve is read, so an entry outside the scoped category never contributes even when it carries the curve. The curve state is built per collection and category, and so is the missing-curve failure: a category where nobody authored one fails while the rest of the collection keeps working.",
-          "interacts_with": [
-            "CurvePropertyName"
-          ]
-        }
-      },
-      "inherits": [
-        "UPCGExSelectorFactoryProviderSettings",
-        "UPCGExFactoryProviderSettings",
-        "UPCGExSettings"
-      ],
-      "hints": [
-        {
-          "style": "warning",
-          "text": "An entry that resolves no curve under this name leaves the pool silently while the rest of the category carries on. When nothing in the category resolves one, which is what both a mistyped name and an empty name look like, the pool is empty and the consumer reports it as a missing input naming the property.",
-          "anchor": "CurvePropertyName"
-        },
-        {
-          "style": "warning",
-          "text": "A driver value where every curve sits at or below zero produces no pick at all. Staging : Distribute prunes points with no pick by default, so a gap between the authored bands shows up as missing points downstream and not as an error.",
-          "anchor": "mechanism"
-        },
-        {
-          "style": "info",
-          "text": "A selector shapes only the first pick. A pick landing on a sub-collection entry uses that entry's own curve, and the leaf inside it is then a plain weighted roll.",
-          "anchor": "mechanism"
-        },
-        {
-          "style": "info",
-          "text": "The node's title in the graph carries the property name as an extra line, reading Select : Curve followed by the name, or Select : Curve-Remapped while the name is empty.",
-          "anchor": "CurvePropertyName"
-        }
-      ],
-      "related": [
-        {
-          "path": "working-with-pcgex/asset-staging/selecting-entries.md",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/selecting-entries"
-        },
-        {
-          "path": "working-with-pcgex/asset-staging/collection-properties.md",
-          "url": "https://pcgex.gitbook.io/pcgex/working-with-pcgex/asset-staging/collection-properties"
-        },
-        {
-          "path": "node-library/staging/staging-distribute.md",
-          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-distribute"
-        }
-      ],
-      "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-curve-remapped-weight",
-      "source": {
-        "file": "PCGExCollections/Public/Selectors/PCGExSelectorCurveRemapped.h",
-        "hash": "1d9fabea8192af4ec409402a76db25ac414eb0c4"
       }
     },
     "UPCGExSelectorDensityWeightedFactoryProviderSettings": {
@@ -74719,7 +75430,7 @@
         },
         {
           "style": "info",
-          "text": "Some selectors do not read the per-point seed for their entry pick at all: Selector : Interleaved reads point order, Selector : Noise Field reads world position, and Selector : Closest Match is a pure nearest-value match. On those the seed still drives what follows the pick, descent into a sub-collection and the material-variant sub-pick. Selector : Interleaved and Selector Modifier : Quota also read Local Seed unconditionally as a phase offset on their sequences, which their own pages cover.",
+          "text": "Some selectors do not read the per-point seed for their entry pick at all: Selector : Interleaved reads point order, Selector : Noise Field reads world position, and Selector : Rule-Based under the First pick or the Nearest pick's Best pool reads neither seed nor weight. On those the seed still drives what follows the pick, descent into a sub-collection and the material-variant sub-pick. Selector : Interleaved and Selector Modifier : Quota also read Local Seed unconditionally as a phase offset on their sequences, which their own pages cover.",
           "anchor": "mechanism"
         },
         {
@@ -75101,29 +75812,37 @@
         "hash": "90dc3bb30c8b6b94e373252c497a2d1474637b84"
       }
     },
-    "UPCGExSelectorRangeBasedFactoryProviderSettings": {
-      "id": "UPCGExSelectorRangeBasedFactoryProviderSettings",
-      "name": "Selector : Range-Based",
+    "UPCGExSelectorRuleBasedFactoryProviderSettings": {
+      "id": "UPCGExSelectorRuleBasedFactoryProviderSettings",
+      "name": "Selector : Rule-Based",
       "category": "Selector",
       "plugin": "PCGExtendedToolkit",
       "module": "PCGExCollections",
       "classification": "provider",
       "covers": [
-        "UPCGExSelectorRangeBasedFactoryData"
+        "UPCGExSelectorRuleBasedFactoryData"
       ],
-      "purpose": "Answers the per-point pick by containment: each entry declares the band of values it covers, and a point picks among the entries whose bands contain its value. The bands are read from the collection's properties, so which entry serves which value is authored on the collection and this node only says where to look. It produces a factory on the Selector pin, consumed by Staging : Distribute and Staging : Spline Mesh. Axes stack, each with its own per-point value and its own pair of range properties, and an entry qualifies only when every axis contains its value; three overlap policies then decide between the entries that qualify.",
-      "situation": "A collection whose entries were authored with the band of values each one covers, and points carrying the value that has to land in one of them.",
+      "purpose": "Answers the per-point pick from the collection's own data: each rule tests one entry property against a value read from the point, and the pick chooses among the entries every rule lets through. It produces a factory on the Selector pin, consumed by Staging : Distribute and Staging : Spline Mesh. Rule types mix in one list, each with its own page: **Compare Rules** hold a property against an attribute, **Range Rules** test a band against a value, **Nearest Rules** measure a distance, and **Curve Rules** weigh each entry by a curve. It replaces **Selector : Range-Based**, **Selector : Closest Match** and **Selector : Curve-Remapped Weight**, which are hidden from the palette and keep working in existing graphs.",
+      "situation": "A collection whose entries carry properties saying where each one belongs, and points carrying the values those properties are held against.",
       "mechanism": {
-        "text": "The consumer runs this factory once per point. Each axis reads one value from the point and tests it against every entry's authored range on that axis; an entry becomes a candidate only when all of its axes contain their value, so adding an axis narrows the candidate list and never widens it. The overlap policy then picks one candidate, and the point count stays the consumer's business. Entries whose range fails to resolve on any axis are candidates for nothing, and a point that no candidate contains gets no pick at all."
+        "text": "The consumer runs this factory once per point. Before the first point, every entry that does not resolve the property of each rule in play leaves the candidate list, for every point. Per point, the rules run top to bottom over the entries still standing: compare and range rules keep the entries that pass, curve rules drop the entries whose curve reads zero or less and scale the weight of the rest, and a nearest rule acts as the pick decides. The pick then chooses one entry among what is left. A point with nothing left gets no pick, and what happens to it is the consumer's business."
       },
       "off_label": [
         {
-          "claim": "An entry whose Min and Max are equal has a band of width zero, which under Narrowest Wins scores below every real band and takes the pick outright. Paired with the [|] boundary, so the degenerate band still matches its one value, that turns a single entry into an exact-value override sitting on top of the broad bands.",
-          "grounded_in": "the hypervolume product and its strictly-lower comparison in FPCGExEntryRangeNarrowestPickerOp::Pick, plus the ClosedClosed branch of ContainsOnAxis"
+          "claim": "Under `Random`, a nearest rule on a Name property is an equality filter that cannot empty the list: when some candidates match the point's name it keeps those, and when none does every candidate ties at a distance of 1 and all of them stay. A `==` compare rule in its place leaves such a point with no pick.",
+          "grounded_in": "TNearestEvaluator::Filter in PCGExSelectorRuleBased.cpp, which keeps every candidate within the tie tolerance of the best distance, and FTypeOps<FName>::MatchScore, which returns 0 on a match and 1 otherwise"
         },
         {
-          "claim": "An axis whose band resolves the same on every entry discriminates nothing and gates everything: while the point value sits outside that shared band no entry matches at all, so a second axis doubles as an on/off switch for the whole selector without touching the bands that do the sorting.",
-          "grounded_in": "the AND early-exit in MatchesAllAxes and the collection-default tier of FPCGExAssetCollectionEntry property resolution, which hands every unoverridden entry the same value"
+          "claim": "With `Weight Source` on `Uniform`, curve rules alone set the odds, so a per-point response can weight the collection without touching any entry's authored `Weight`.",
+          "grounded_in": "DrawWeight in PCGExSelectorRuleBased.h, which multiplies the weight source's value by the curve scale, and the Uniform branch of PCGExSelectorRuleBased::BuildSharedData, which gives every entry a weight of 1"
+        },
+        {
+          "claim": "An entry whose band has the same start and end, under `[|]`, matches one value and beats every wider band holding it under `Narrowest`, which turns a single entry into an exact-value override over broad bands.",
+          "grounded_in": "the ClosedClosed branch of FRangeEvaluator::Filter, and the width product in PCGExSelectorRuleBased::BuildSharedData, which a zero width brings to 0"
+        },
+        {
+          "claim": "A range or curve rule whose `Value` is a constant tests every point the same way, which makes it a filter on the collection itself: a constant range keeps the same entries everywhere, and a constant curve gives each entry a fixed factor. When every rule is a range or curve rule reading a constant, the candidate list is settled once per input instead of once per point.",
+          "grounded_in": "IsConstant on FRangeEvaluator and FCurveEvaluator, which the compare and nearest evaluators leave false, and the invariant-filter pass in FPCGExEntryRuleBasedPickerOpBase::OnInitForData"
         }
       ],
       "pins": {
@@ -75139,23 +75858,67 @@
       "settings": {
         "Config": {
           "display": "Config",
-          "type": "FPCGExSelectorRangeBasedConfig",
+          "type": "FPCGExSelectorRuleBasedConfig",
           "tooltip": "Selector-specific configuration.",
           "overridable": true,
           "fields": [
             {
-              "name": "Axes",
-              "display": "Axes",
-              "type": "TArray<FPCGExSelectorRangeAxis>",
-              "tooltip": "One or more axes. With multiple axes, an entry must contain the point value on every axis (AND policy)."
+              "name": "Rules",
+              "display": "Rules",
+              "type": "TArray<FPCGExSelectorRule>",
+              "tooltip": "An entry must pass every rule. Order matters to a Nearest rule under Random and Narrowest: it only sees what the rules above it left."
             },
             {
-              "name": "OverlapMode",
-              "display": "Overlap Mode",
-              "type": "EPCGExRangeOverlapMode",
-              "tooltip": "What to do when the point value falls in multiple entries' ranges. For multi-axis, NarrowestWins scores by hypervolume (product of per-axis widths).",
-              "default": "EPCGExRangeOverlapMode::WeightedRandom",
-              "enum": "EPCGExRangeOverlapMode"
+              "name": "Pick",
+              "display": "Pick",
+              "type": "EPCGExSelectorRulePick",
+              "tooltip": "How one entry is chosen among those that pass every rule.",
+              "default": "EPCGExSelectorRulePick::Random",
+              "enum": "EPCGExSelectorRulePick"
+            },
+            {
+              "name": "Pool",
+              "display": "└─ Pool",
+              "type": "EPCGExSelectorRulePool",
+              "tooltip": "Which entries the Nearest pick chooses among.",
+              "default": "EPCGExSelectorRulePool::Best",
+              "enum": "EPCGExSelectorRulePool"
+            },
+            {
+              "name": "TopK",
+              "display": "Top K",
+              "type": "FPCGExInputShorthandSelectorDouble",
+              "tooltip": "Size of the pool (rounded, clamped to 1..N). Entries tied with the K-th are kept too.",
+              "default": "FPCGExInputShorthandSelectorDouble(NAME_None, 3.0, false)"
+            },
+            {
+              "name": "Tolerance",
+              "display": "Tolerance",
+              "type": "FPCGExInputShorthandSelectorDouble",
+              "tooltip": "Pool = entries whose distance is at most nearest * (1 + Tolerance). 0 keeps exact ties only.",
+              "default": "FPCGExInputShorthandSelectorDouble(NAME_None, 0.1, false)"
+            },
+            {
+              "name": "WeightSource",
+              "display": "Weight Source",
+              "type": "EPCGExSelectorRuleWeightSource",
+              "tooltip": "Where an entry's draw weight comes from. Only shown for the picks that draw; the others never read it.",
+              "default": "EPCGExSelectorRuleWeightSource::EntryWeight",
+              "enum": "EPCGExSelectorRuleWeightSource"
+            },
+            {
+              "name": "WeightPropertyName",
+              "display": "└─ Weight Property",
+              "type": "FName",
+              "tooltip": "Numeric collection property supplying each entry's draw weight.",
+              "default": "NAME_None"
+            },
+            {
+              "name": "CurveLookup",
+              "display": "Curve Lookup",
+              "type": "FPCGExCurveLookupDetails",
+              "tooltip": "How Curve rules evaluate their curves (direct rich-curve eval vs baked lookup table).",
+              "default": "FPCGExCurveLookupDetails(EPCGExCurveLUTMode::Lookup, 64)"
             }
           ],
           "inlined_in_panel": true
@@ -75167,9 +75930,9 @@
           "overridable": true,
           "see": "FPCGExSelectorFactoryBaseConfig",
           "inlined_in_panel": true,
-          "semantics": "Category scoping decides the candidate list before any band is tested, so an entry outside the scoped category never matches however well its band fits the value. The seed settings reach only both rolls this selector can make, the `Weighted Random` pick and the `Narrowest Wins` tie-break, and a First Match configuration ignores them outright.",
+          "semantics": "Category scoping settles the candidate list before any rule runs, so an entry outside the scoped category never reaches a rule. The seed reaches the draws only, `Random`, the `Narrowest` tie-break and the `Top K` and `Tolerance` pools; `First` and the `Best` pool ignore it.",
           "interacts_with": [
-            "OverlapMode"
+            "Pick"
           ]
         }
       },
@@ -75181,23 +75944,23 @@
       "hints": [
         {
           "style": "warning",
-          "text": "The default `Boundary Mode` is `>|<`, which excludes both endpoints. Bands authored to meet at a shared value, 0 to 0.5 and 0.5 to 1, leave a point sitting exactly on 0.5 matching nothing, and the outer ends of the covered span behave the same way. Bucket behaviour, where every value across the covered span belongs to exactly one band, is `[|<`.",
-          "anchor": "Axes"
-        },
-        {
-          "style": "info",
-          "text": "Axis rows in the panel are titled by their `Min Property Name`, which `XY` mode never uses, so a multi-axis setup in `XY` shows a stack of rows all reading None.",
-          "anchor": "Axes"
-        },
-        {
-          "style": "warning",
-          "text": "Bands that do not cover the full spread of the incoming values are not an error. Points landing in a gap get no pick, and Staging : Distribute prunes unpicked points by default, so an over-tight set of bands reads as missing points downstream rather than as a complaint on this node.",
+          "text": "A point that no entry passes every rule for gets no pick, and Staging : Distribute prunes unpicked points by default, so rules tighter than the data show up downstream as missing points while this node logs nothing.",
           "anchor": "mechanism"
         },
         {
+          "style": "warning",
+          "text": "Order in the list matters only to nearest rules under `Random` and `Narrowest`, which keep the closest of what the rules above them left. A nearest rule above a range rule can keep an entry the range rule then refuses, and leave the point with nothing.",
+          "anchor": "Rules"
+        },
+        {
           "style": "info",
-          "text": "The node's title in the graph carries the policy as an extra line, reading Select : Range Weighted, Select : Range First, or Select : Range Narrowest.",
-          "anchor": "OverlapMode"
+          "text": "The node's title in the graph carries the pick as an extra line, reading Select : First by Rules, Select : Random by Rules, Select : Narrowest by Rules or Select : Nearest by Rules.",
+          "anchor": "Pick"
+        },
+        {
+          "style": "info",
+          "text": "The node warns once per execution about the pairings that run but decide nothing: nearest rules under `First`, the `Nearest` pick with no nearest rule, and `Narrowest` with no range rule, which then draws like `Random`.",
+          "anchor": "Pick"
         }
       ],
       "related": [
@@ -75214,10 +75977,10 @@
           "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-distribute"
         }
       ],
-      "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-range-based",
+      "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/selectors/selector-rule-based",
       "source": {
-        "file": "PCGExCollections/Public/Selectors/PCGExSelectorRangeBased.h",
-        "hash": "370c456b4efa43687057992f171a6ae4b023e67f"
+        "file": "PCGExCollections/Public/Selectors/PCGExSelectorRuleBased.h",
+        "hash": "67361bbdf23a98e7035ddbcc858140fa59d8423f"
       }
     },
     "UPCGExSelfPruningSettings": {
@@ -75486,7 +76249,7 @@
       "purpose": "Stores whatever arrives on its data pins on an actor, under a cache ID, so a later generation of this graph, or any other graph that can name that actor, can read it back with **Get Cached Data**. The store is a **PCGEx Data Cache** component the node adds to the target actor, saved with the level the way a PCG component saves its generated output and left alone by cleanup and regeneration. Inputs pass straight through to same-labelled outputs, so the node sits inline on a wire. `Prefix with Partition Id` adds the partition cell to the key, so every cell of a partitioned generation keeps its own entry on one shared actor. `Mode` also turns it into the eraser: Clear drops one entry and Clear All empties the cache, and the palette carries each mode as its own entry, Set Cached Data : Replace, Set Cached Data : Append, Set Cached Data : Clear and Set Cached Data : Clear All.",
       "situation": "A result from one generation that the next generation has to read back, when nothing in vanilla PCG survives from one to the other.",
       "mechanism": {
-        "text": "Each run resolves its target actors from `Target` and finds or creates the cache component on each one. Every dataset on the data pins is duplicated per target and adopted by that target's component under `Cache ID`, replacing the entry or appending to it, and the inputs themselves are forwarded unchanged. Data that references other data or cannot be serialized is refused, and when nothing adoptable remains the entry is left as it was. The node never reuses a cached result of its own, so it writes on every generation it takes part in."
+        "text": "Each run resolves its target actors from `Target` and finds or creates the cache component on each one. Every dataset on the data pins is duplicated per target and adopted by that target's component under `Cache ID`, replacing the entry or appending to it, and the inputs themselves are forwarded unchanged. Data that references other data or cannot be serialized is refused, and when nothing adoptable remains the entry is left as it was. The node never reuses a cached result of its own, so it runs on every generation it takes part in and writes each time, unless a Replace receives the same inputs as its last write."
       },
       "off_label": [
         {
@@ -75619,7 +76382,7 @@
           "tooltip": "What to do with the target entry. Drives the pin layout, so not overridable.",
           "default": "EPCGExDataCacheWriteMode::Replace",
           "enum": "EPCGExDataCacheWriteMode",
-          "semantics": "Replace swaps the whole entry for this run's data and Append adds to whatever the entry already holds, so an Append on every generation accumulates without bound until something clears it. A Replace or an Append with no data on any data pin touches no host: no cache component is created, the PCG World Actor is not spawned, and no target warning is raised. Clear and Clear All remove entries and never create a component to do so; on an actor with no cache they do nothing at all. Both clear modes take away every data pin, so the node requires its execution dependency to be ordered, unless Target is Input, where the required Target Actor pin orders it and the dependency becomes optional. On a host that cannot be saved, a clear drops that host's transient entries the same way.",
+          "semantics": "Replace swaps the whole entry for this run's data and Append adds to whatever the entry already holds, so an Append on every generation accumulates without bound until something clears it. A Replace leaves the entry untouched when the same PCG component wrote it last and its inputs carry the checksums they had then: the host's level is not dirtied, nothing is notified, and a **Get Cached Data** reading the entry keeps the nodes after it cached. PCG checksums data only while its graph cache is on, and points and splines by identity unless the node that made them hashes their content, so data handed over by nodes the cache served keeps the entry, and new data from a node that ran again rewrites it. A Replace or an Append with no data on any data pin touches no host: no cache component is created, the PCG World Actor is not spawned, and no target warning is raised. Clear and Clear All remove entries and never create a component to do so; on an actor with no cache they do nothing at all. Both clear modes take away every data pin, so the node requires its execution dependency to be ordered, unless Target is Input, where the required Target Actor pin orders it and the dependency becomes optional. On a host that cannot be saved, a clear drops that host's transient entries the same way.",
           "trap": "A Set with nothing wired into In is culled and never runs, which is fine for a store and wrong for a clear: pick Clear or Clear All and wire its execution dependency, or its Target Actor pin under Target Input, or the entry stays.",
           "interacts_with": [
             "CacheID",
@@ -75635,7 +76398,7 @@
           "tooltip": "Extra input pins, stored with their label so a Get with the same pins routes by name; copy-paste the array onto the Get node. In, Out and Target Actor are reserved, whatever Target is. Declaring any makes In optional.",
           "edit_condition": "!IsClearMode()",
           "edit_condition_hides": true,
-          "semantics": "Each entry adds an input pin and a same-labelled pass-through output, and the data it carries is stored with that label so a Get Cached Data declaring the same Custom Output Pins routes it by name. Entries labelled None, labelled In, Out or Target Actor, or repeating an earlier label are dropped from the pin set. Declaring any makes In optional, and a run with nothing on any data pin leaves the entry untouched.",
+          "semantics": "Entries labelled None, or repeating an earlier label, are dropped from the pin set along with the reserved ones.",
           "interacts_with": [
             "Mode"
           ]
@@ -75646,8 +76409,8 @@
           "tooltip": "Editor only. Notify PCG components tracking the target actor so they refresh from the new contents; the writer never refreshes itself. No effect on the PCG World Actor. Off by default: a cache is passive.",
           "default": "false",
           "advanced": true,
-          "semantics": "Editor only. After a write or a clear that changed something, PCG components tracking the target actor are told the actor changed, so they refresh and pick up the new contents; the writer's own component is excluded, so it does not regenerate itself. Nothing reacts on the PCG World Actor, which PCG tracking ignores.",
-          "trap": "Two writers on one actor that both notify refresh each other on every generation, which is a loop with no exit.",
+          "semantics": "Notifies only when an entry changed, so a clear that found nothing to remove and a Replace that left its entry untouched stay silent. Nothing reacts on the PCG World Actor, which PCG tracking ignores.",
+          "trap": "Two writers on one actor that both notify refresh each other each time either one rewrites. Two Append writers rewrite on every generation, a loop with no exit; otherwise the exchange stops at the first refresh that hands a Replace writer back the inputs it last wrote.",
           "interacts_with": [
             "Target",
             "Mode"
@@ -75763,7 +76526,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/data-cache/set-cached-data",
       "source": {
         "file": "PCGExElementsBridges/Public/Elements/PCGExSetCachedData.h",
-        "hash": "44219ec88965043c84d51d939eb7366661f0f9b5"
+        "hash": "a644e40090d6849a437f1fb18292523cae7ad469"
       }
     },
     "UPCGExSettings": {
@@ -76789,7 +77552,7 @@
           "type": "TArray<FPCGExSkinnedMeshCollectionEntry>",
           "tooltip": "Entries Array",
           "see": "FPCGExSkinnedMeshCollectionEntry",
-          "semantics": "A skinned row holds one asset reference, the same weighted material variants a mesh row offers, and a single Skinned Mesh Settings block whose source Descriptor Source names: Local reads the row's own block, Global reads the collection's. Every other field on the row is the shared entry anatomy and behaves as it does on any collection type.",
+          "semantics": "A skinned row holds one asset reference, the same weighted material variants a mesh row offers, and a single Skinned Mesh Settings block whose source Descriptor Source names: Local reads the row's own block, Global reads the collection's. `Allow Smart Culling` decides whether the spawn node's **Smart Culling** may replace the cull distances of whichever block the row resolves to. Every other field on the row is the shared entry anatomy and behaves as it does on any collection type.",
           "trap": "Material variants are rolled and packed into the pick hash, and reach the component only while the spawn node's Apply Material Overrides is on, which it is not by default: the descriptor skinned meshes spawn through carries no override materials on this engine version, so the node writes the variant onto the component's material slots itself.",
           "interacts_with": [
             "GlobalDescriptorMode",
@@ -76827,12 +77590,16 @@
         {
           "path": "node-library/staging/collections/asset-collection-base.md",
           "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/asset-collection-base"
+        },
+        {
+          "path": "node-library/staging/common-settings/smart-culling.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/collections/skinned-mesh-collection",
       "source": {
         "file": "PCGExCollections/Public/Collections/PCGExSkinnedMeshCollection.h",
-        "hash": "ba96ba560d8725b4f0576c75387ba56919503b63"
+        "hash": "83b0c93b857c9fba790955faa3d568a3f8dfb4fa"
       }
     },
     "UPCGExSmoothingInstancedFactory": {
@@ -79576,6 +80343,18 @@
           "default": "false",
           "overridable": true
         },
+        "SmartCulling": {
+          "display": "Smart Culling",
+          "type": "FPCGExSmartCullingDetails",
+          "tooltip": "Computes each entry's cull distances from the size of its staged bounds, replacing its resolved descriptor's.",
+          "overridable": true,
+          "edit_condition": "bUseSmartCulling",
+          "see": "FPCGExSmartCullingDetails",
+          "semantics": "The checkbox on the row switches it on, and is off by default. On, every Skinned Mesh entry that allows it has the start and end cull distances of its resolved descriptor replaced by the pair **Smart Culling** computes from its staged bounds. That happens after the descriptor is resolved, so it also overrides this node's Descriptor Override. The pair is set once per entry and input: every component spawned from the entry, one per material variant, receives it. An entry with Allow Smart Culling off keeps its descriptor's distances. The numeric settings of the block take override pins; Size Source, Point Scale and Profile do not. In the panel the block shows its settings rows directly, then a plot of the curve, then Profile.",
+          "interacts_with": [
+            "TemplateDescriptor"
+          ]
+        },
         "AnimationIndex": {
           "display": "Animation Index",
           "type": "FPCGExInputShorthandNameInteger32",
@@ -79734,12 +80513,16 @@
         {
           "path": "node-library/staging/staging-type-filter.md",
           "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-type-filter"
+        },
+        {
+          "path": "node-library/staging/common-settings/smart-culling.md",
+          "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/common-settings/smart-culling"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/node-library/staging/staging-spawn-skinned-meshes",
       "source": {
         "file": "PCGExCollections/Public/Elements/PCGExStagingSpawnSkinnedMeshes.h",
-        "hash": "82f0d8c7a21c5229151434381170cdbad16b2b94"
+        "hash": "6d298feb08fe1496a082208c22e2e4622b973a54"
       }
     },
     "UPCGExStagingSwapSettings": {
@@ -81368,16 +82151,16 @@
         "UPCGExTensorPointFactoryData",
         "UPCGExTensorPointFactoryProviderSettings"
       ],
-      "purpose": "The base every **Tensor :** node inherits. It never appears in the palette, and this page carries what the fourteen of them share: the **Tensor** pin they all emit on, the per-source **Potency** and **Weight** with their falloff curves, and the **Tensor Weight** deciding a tensor's share once several of them stack. Anything with a **Tensors** pin reads them: **Tensors : Extrude**, **Tensors Transform**, **Probe : Tensor**, **Heuristics : Tensor** and **Filter : Tensor Dot**.",
+      "purpose": "The base every **Tensor :** node inherits. It never appears in the palette, and this page carries what they share: the **Tensor** pin they all emit on, the per-source **Potency** and **Weight** with their falloff curves, and the **Tensor Weight** deciding a tensor's share once several of them stack. Anything with a **Tensors** pin reads them: **Tensors : Extrude**, **Tensors Transform**, **Probe : Tensor**, **Heuristics : Tensor** and **Filter : Tensor Dot**.",
       "situation": "Reading any tensor page and needing to know what its Potency, Weight and falloff curves are doing, or how far one effector reaches.",
       "mechanism": {
-        "text": "A tensor answers one question: what does the field say at this transform. It hands back a direction carrying a length, a rotation, and a count of the sources that reached that spot; a count of zero means it has nothing to say there and it drops out of the field. What separates the fourteen is where the answer comes from, with six reading effector points, four reading a path or a spline, and four needing no source at all. What they share is how one answer is built. Every source in reach contributes a direction, a **Potency** setting that direction's length and a **Weight** setting its share, both scaled by their own falloff curve read at the distance to the source. Those contributions are averaged by weight into the one direction the tensor reports. **Tensor Weight** sits outside that sum: it is the share the whole answer claims once several tensors composite."
+        "text": "A tensor answers one question: what does the field say at this transform. It hands back a direction carrying a length, a rotation, and a count of the sources that reached that spot; a count of zero means it has nothing to say there and it drops out of the field. Tensors differ in where the answer comes from: effector points, a path or a spline, surfaces, physics fields, or nothing at all. Most build it the same way: every source in reach contributes a direction, a **Potency** setting its length and a **Weight** setting its share, both scaled by their own falloff curve read at the distance to the source, and those are averaged by weight. **Tensor : Physics Field** adds up the fields it reads instead. **Tensor Weight** sits outside either: it is the share the whole answer claims once several tensors composite."
       },
       "pins": {
         "inputs": [
           {
             "label": "Effectors",
-            "note": "The points a tensor draws its field from, read as ordinary point data: each one is a source with a position, an orientation and a reach. Only the effector-driven tensors carry this pin. The path and spline tensors take a **Paths** or **Splines** pin in its place, and **Tensor : Constant**, **Tensor : Inertia (Constant)** and **Tensor : Noise** take no source pin at all.",
+            "note": "The points a tensor draws its field from, read as ordinary point data: each one is a source with a position, an orientation and a reach. Only the effector-driven tensors carry this pin. The path and spline tensors take a **Paths** or **Splines** pin in its place, **Tensor : Physics Field** takes **Field Actors**, and **Tensor : Constant**, **Tensor : Inertia (Constant)** and **Tensor : Noise** take no source pin at all.",
             "required": "conditional",
             "condition": "on Tensor : Pole, Flow, Spin, Inertia, Null and Noise (Bounded)"
           },
@@ -82487,8 +83270,7 @@
           "default": "EPCGExPathSweepClearanceSplit::Share",
           "enum": "EPCGExPathSweepClearanceSplit",
           "edit_condition": "bClearance",
-          "semantics": "Clearance narrows sheets along the Y cross axis only: heights and the Z extent of a profile never change. Each path point and side is measured against the sheets of every other path the node sweeps in the same execution, and against far parts of its own path. Where another path's line crosses the cross-section at that point, the gap is the distance out to that crossing, and the pair counts when the two sheets would overlap there. Sideways, the two facing reaches, plus `Padding` for each, must span the gap. In height, the two sheets' height ranges must come within half the larger facing reach of each other, so a flat sheet on uneven ground still sees its neighbour while a path passing well above or below is left alone. The side keeps the smallest limit any counted neighbour gives it.\n\n`Share` gives each sheet the same share of the gap whatever the other reaches, so facing sheets of different reach can stop short of each other. `Reach Ratio` splits the gap in proportion to the two facing reaches, so facing sheets meet. `Share + Padding` takes `Padding` off each share.\n\nEvery path's result depends on its neighbours, so the paths of one execution are swept together, and moving one path can change the meshes around it. In `Dual` mode both sheets are measured as one: a side reaches as far as either sheet does, and the height range covers both.",
-          "trap": "Neighbours are found where their lines cross this path's cross-sections, which suits paths running alongside each other and the legs of a hairpin. Where two paths cross or join at the same height, both sheets narrow toward nothing where the lines meet, over a longer stretch the shallower the angle. The closer the angle gets to square, the shorter that stretch: two paths meeting square-on cross none of each other's cross-sections and do not react to each other at all."
+          "semantics": "Clearance narrows sheets along the Y cross axis only: heights and the Z extent of a profile never change. Each path point and side is measured against the sheets of every other path the node sweeps in the same execution, and against far parts of its own path. Where another path's line crosses the cross-section at that point, the gap is the distance out to that crossing, and the pair counts when the two sheets would overlap there. Sideways, the two facing reaches, plus `Padding` for each, must span the gap. In height, the two sheets' height ranges must come within half the larger facing reach of each other, so a flat sheet on uneven ground still sees its neighbour while a path passing well above or below is left alone. The side keeps the smallest limit any counted neighbour gives it.\n\nWhere two lines cross, or a path ends on another's line, at heights close enough to count, the pair sets no limit around that point, so the two sheets overlap. The zone reaches as far from the point as the two sheets' reaches, each on its wider side, plus twice `Padding` when the lines cross square-on, and up to eight times as far as the angle between them closes. Two legs of one path crossing each other are treated the same way.\n\n`Share` gives each sheet the same share of the gap whatever the other reaches, so facing sheets of different reach can stop short of each other. `Reach Ratio` splits the gap in proportion to the two facing reaches, so facing sheets meet. `Share + Padding` takes `Padding` off each share.\n\nEvery path's result depends on its neighbours, so the paths of one execution are swept together, and moving one path can change the meshes around it. In `Dual` mode both sheets are measured as one: a side reaches as far as either sheet does, and the height range covers both."
         },
         "ClearanceShare": {
           "display": "├─ Share",
@@ -82729,8 +83511,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/topology/topology-path-sweep",
       "source": {
         "file": "PCGExElementsTopology/Public/Elements/PCGExTopologyPathSweep.h",
-        "hash": "ac0527d32bf97ea25269cf3561f1428184b89136",
-        "stale": true
+        "hash": "d501a72af4837da00fe96eb70dd865e9d1fc20e5"
       }
     },
     "UPCGExTopologyPointSurfaceSettings": {
@@ -86286,6 +87067,18 @@
           "default": "false",
           "semantics": "Editor only. Registers a dependency on each fetched component's owning actor so this graph re-runs when that component regenerates. Off by default because it couples two generations that are otherwise independent."
         },
+        "bTrackOnlyWithinBounds": {
+          "display": "Track Only Within Bounds",
+          "type": "bool",
+          "tooltip": "Editor only. A source component's regeneration refreshes just the partition cells its bounds overlap, not every cell.",
+          "default": "false",
+          "edit_condition": "bTrackSourceComponents",
+          "semantics": "Narrows `Track Source Components` by position: a source component that regenerates then refreshes this graph only where the two overlap, cell by cell on a partitioned component.",
+          "trap": "Actor references can point anywhere in the level. A cell that fetched a component lying outside its own bounds is no longer refreshed when that component regenerates.",
+          "interacts_with": [
+            "bTrackSourceComponents"
+          ]
+        },
         "bIgnoreRequiredPin": {
           "display": "Ignore Required Pin",
           "type": "bool",
@@ -86395,7 +87188,7 @@
       "url": "https://pcgex.gitbook.io/pcgex/node-library/utilities/control-flow/wait-for-pcg-data",
       "source": {
         "file": "PCGExElementsBridges/Public/Elements/PCGExWaitForPCGData.h",
-        "hash": "7da2cb6e0b6074599d3548daf68872a079ce2bb3"
+        "hash": "a5596009479792fc498bdcfdc9c0283b2693c92d"
       }
     },
     "UPCGExWeightedLookupSettings": {
