@@ -8848,7 +8848,7 @@
     "plugin": "PCGExElementsValency",
     "kind": "entry",
     "classification": "asset",
-    "purpose": "The module library, and the only Valency asset a PCG graph consumes directly.",
+    "purpose": "The library of modules that generation draws from, and the only Valency asset a PCG graph consumes directly.",
     "situation": "The library a solve or a growth draws its modules from.",
     "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/bonding-rules-asset"
   },
@@ -8976,6 +8976,16 @@
     "purpose": "Puts the data authored on a cage back onto points, as ordinary attributes anything downstream can read: a material index chosen per piece, a gameplay value, a flag deciding what spawns alongside the module.",
     "situation": "Authored per-module data that has to reach the rest of a PCG graph.",
     "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/output/valency-load-properties"
+  },
+  {
+    "id": "UPCGExValencyModuleLibrary",
+    "name": "Module Library Asset",
+    "plugin": "PCGExElementsValency",
+    "kind": "entry",
+    "classification": "asset",
+    "purpose": "A list of hand-built modules, each a stored cage and its parts, that rules assets and cages draw from.",
+    "situation": "A kit grown by connector, whose pieces would only use an authoring level as scaffolding.",
+    "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/module-library-asset"
   },
   {
     "id": "UPCGExValencyModulePresenceFilterProviderSettings",

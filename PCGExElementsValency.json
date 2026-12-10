@@ -11386,10 +11386,10 @@
       "plugin": "PCGExElementsValency",
       "module": "PCGExValencyFoundations",
       "classification": "asset",
-      "purpose": "The module library, and the only Valency asset a PCG graph consumes directly. It is assembled from several kinds of source rather than authored by hand: cages gathered through a Context Volume, Module Cages that publish themselves, the collection importer, and any contribution provider a project adds. Every generation node reads one.",
+      "purpose": "The library of modules that generation draws from, and the only Valency asset a PCG graph consumes directly. It is assembled from several kinds of source rather than authored by hand: cages gathered through a Context Volume, Module Cages that publish themselves, the collection importer, the hand-built modules of a **Module Library Asset**, and any contribution provider a project adds. Every generation node reads one.",
       "situation": "The library a solve or a growth draws its modules from.",
       "mechanism": {
-        "text": "A compile pass walks the contributions, turns each into a module, and deduplicates the result, so two identical cages become one module. What lands in the asset is the compiled list plus the sets it was compiled against. Editing a level does not leave the asset stale indefinitely: the editor tracks staleness, refreshes on load, and runs a per-tick pass while the Valency editor mode is active. A rebuild that reproduces what the asset already holds does not mark it as modified; Force Rebuild still regenerates the PCG graphs that read it in that case, and Rebuild Stale does not."
+        "text": "A compile pass walks the contributions, turns each into a module, and deduplicates the result, so two identical cages become one module. What lands in the asset is the compiled list plus the sets it was compiled against. A module that comes from a module library is read from that library as it stands at each compile and resolves through the library's own collection, so this asset builds no generated entry for it. Editing a level does not leave the asset stale indefinitely: the editor tracks staleness, refreshes on load, and runs a per-tick pass while the Valency editor mode is active. A rebuild that reproduces what the asset already holds does not mark it as modified; Force Rebuild still regenerates the PCG graphs that read it in that case, and Rebuild Stale does not."
       },
       "settings": {
         "OrbitalSet": {
@@ -11447,7 +11447,11 @@
           "display": "Contribution Providers",
           "type": "TArray<TObjectPtr<UPCGExValencyContributionProvider>>",
           "tooltip": "Compile-time payload sources beyond direct level contributors: the built-in collection importer, or any user-defined UPCGExValencyContributionProvider subclass. Never reaches cooked builds.",
-          "semantics": "Compile-time sources beyond direct levels: the built-in collection importer, or a project's own subclass. None of it reaches a cooked build, so a provider is an authoring-time route into the library and never a runtime one."
+          "semantics": "Compile-time sources beyond direct levels. The built-in ones are Collection Sources, which imports modules out of asset collections, and Module Libraries, which takes the usable modules of each library it lists, narrowed by category and by tag when asked; a project can add its own subclass. None of it reaches a cooked build, so a provider is an authoring-time route into the library and never a runtime one.",
+          "trap": "A module library authored against a different Connector Set than this asset contributes nothing. The compile logs an error naming the library and both sets.",
+          "interacts_with": [
+            "ConnectorSet"
+          ]
         },
         "LevelBoundsEvaluator": {
           "display": "Level Bounds Evaluator",
@@ -11496,6 +11500,11 @@
           "anchor": "LevelContributors"
         },
         {
+          "style": "info",
+          "text": "A cage can also stand for modules picked from a module library. Those arrive through the cage's level like its other contributions, with the cage's orbitals and the library's definition, and a pick that cannot be used is skipped with a warning naming the cage, the library and the reason.",
+          "anchor": "LevelContributors"
+        },
+        {
           "style": "warning",
           "text": "A compile whose sources produce no module at all keeps the previous compile's modules, records that in the read-only Last Compile Notice field and raises an editor notification. Generation keeps placing those modules until a compile produces at least one, which replaces them all and clears the notice.",
           "anchor": "mechanism"
@@ -11522,12 +11531,20 @@
         {
           "path": "node-library/solve/README.md",
           "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/solve"
+        },
+        {
+          "path": "node-library/module-library-asset.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/module-library-asset"
+        },
+        {
+          "path": "working-with-valency/authoring/module-libraries/using-a-library.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries/using-a-library"
         }
       ],
       "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/bonding-rules-asset",
       "source": {
         "file": "PCGExValencyFoundations/Public/PCGExBondingRules.h",
-        "hash": "dddbe46305d2b161059fb5cd356a59485c21ec4f"
+        "hash": "341738bdb7512faf3360d71a7e9d102f09cb4452"
       }
     },
     "UPCGExValencyBondingSettings": {
@@ -13166,6 +13183,106 @@
       "source": {
         "file": "PCGExValencyFoundations/Public/Elements/PCGExValencyLoadProperties.h",
         "hash": "b03e7eccd51546052a8e17049830ed65e6ddd8e9"
+      }
+    },
+    "UPCGExValencyModuleLibrary": {
+      "id": "UPCGExValencyModuleLibrary",
+      "name": "Module Library Asset",
+      "plugin": "PCGExElementsValency",
+      "module": "PCGExValencyFoundations",
+      "classification": "asset",
+      "purpose": "A list of hand-built modules, each a stored cage and its parts, that rules assets and cages draw from. Holds modules built one at a time with no level around them. Each module is a stored cage and the parts it spawns as, authored in the asset's own editor, and it exists for pieces that are described by their connectors and have no neighbours worth laying out, or that several layouts share. A library places nothing by itself: a **Bonding Rules Asset** pulls its modules through the Module Libraries contribution provider, and a cage in a level can pick them and give them its orbitals.",
+      "situation": "A kit grown by connector, whose pieces would only use an authoring level as scaffolding.",
+      "mechanism": {
+        "text": "Modules are added, renamed, duplicated, enabled and removed in the editor's Modules tab and built in its Parts and Module Settings tabs; the asset's details show the list read-only. Every completed edit to a module is written back into the asset as one undoable step, and the library then recompiles. A compile gives each enabled module that has at least one part an entry in a collection the library owns: an entry for the part's own asset when there is a single part, one exported PCG data asset when there are several. Consumers resolve library modules through that collection, so a rules asset builds no entry of its own for them. A consumer reads a module's definition from the library each time it compiles, which is why an edit to a module reaches every rules asset and every cage that uses it without either being touched."
+      },
+      "off_label": [
+        {
+          "claim": "With Use External Assets on, the library's collection is an ordinary standalone collection: one entry per usable module, carrying the module's name as its grammar symbol along with its category, weight and tags. Any PCGEx node that takes a collection can pick from it, so a library doubles as a way to assemble multi-part entries by hand for a graph that never runs Valency.",
+          "grounded_in": "RebuildGeneratedCollection adds one entry per enabled module with a usable bake, copies the stored assembly export for an assembly, and sets EntryId, Weight, Category (falling back to the asset kind), AssetGrammar.Symbol from the module name and Tags from the module tags. EDITOR_SyncExternalStorage moves the same collection object into a standalone package under ExportFolder."
+        }
+      ],
+      "settings": {
+        "ConnectorSet": {
+          "display": "Connector Set",
+          "type": "TObjectPtr<UPCGExValencyConnectorSet>",
+          "tooltip": "The one connector set every module of this library is authored against.",
+          "semantics": "The key every consumer matches on. A rules asset speaking another connector set takes nothing from the library and logs an error naming both sets; a cage that resolves another set applies none of the modules it picked and reports the reference as an error. A library created from the Content Browser starts on the project's default connector set, and changing the set recompiles every module."
+        },
+        "Properties": {
+          "display": "Properties",
+          "type": "FPCGExPropertySchemaCollection",
+          "tooltip": "Properties every module starts from; a module overrides one by declaring a property of the same name.",
+          "see": "FPCGExPropertySchemaCollection",
+          "semantics": "Behaves as a source every module mirrors from: a module's own property of the same name wins, and the library fills in whatever the module left unsaid. The block is the one every PCGEx property host carries, described in the PCGEx book under [Property Schema Collection](https://pcgex.gitbook.io/pcgex/node-library/common-settings/property-schema-collection)."
+        },
+        "bUseExternalAssets": {
+          "display": "Use External Assets",
+          "type": "bool",
+          "tooltip": "Keep the library's collection as a standalone asset another collection can source. Rewritten by every compile, never edited by hand.",
+          "default": "false",
+          "semantics": "Moves the library's collection out into a standalone asset under Export Folder, and back inside when switched off. Consumers follow the collection wherever it lives.",
+          "trap": "The standalone asset is rewritten by every compile, and every completed edit to a module compiles. Nothing edited there by hand survives.",
+          "interacts_with": [
+            "ExportFolder"
+          ]
+        },
+        "ExportFolder": {
+          "display": "Export Folder",
+          "type": "FDirectoryPath",
+          "tooltip": "Where the standalone collection is written. Left empty, the collection stays inside the library.",
+          "edit_condition": "bUseExternalAssets",
+          "semantics": "Left empty while Use External Assets is on, the library logs a warning and keeps the collection inside itself for that compile."
+        }
+      },
+      "hints": [
+        {
+          "style": "warning",
+          "text": "A module with no part compiles to nothing and no consumer can use it. A module with a part and no connector is still usable: it reaches a rules asset connector-only, with nothing to attach by.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "Spawn limits authored on a library module are one budget, shared by every module it becomes in a rules asset: the one the provider brings, and one per distinct orbital setup among the cages that pick it.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "Duplicating a library gives every module of the copy an identity of its own. Cages that picked from the original keep pointing at the original, and both libraries can feed one rules asset without their modules or their spawn budgets merging.",
+          "anchor": "mechanism"
+        },
+        {
+          "style": "info",
+          "text": "The authoring half of a library is editor-only. In a cooked build a library is its collection and nothing else.",
+          "anchor": "bUseExternalAssets"
+        }
+      ],
+      "related": [
+        {
+          "path": "working-with-valency/authoring/module-libraries/README.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries"
+        },
+        {
+          "path": "working-with-valency/authoring/module-libraries/authoring-library-modules.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries/authoring-library-modules"
+        },
+        {
+          "path": "working-with-valency/authoring/module-libraries/using-a-library.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/working-with-valency/authoring/module-libraries/using-a-library"
+        },
+        {
+          "path": "node-library/bonding-rules-asset.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/bonding-rules-asset"
+        },
+        {
+          "path": "node-library/connectors/connector-set.md",
+          "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/connectors/connector-set"
+        }
+      ],
+      "url": "https://pcgex.gitbook.io/pcgex/valency/node-library/module-library-asset",
+      "source": {
+        "file": "PCGExValencyFoundations/Public/Library/PCGExValencyModuleLibrary.h",
+        "hash": "aa15ec4c1c0b4ace7361a85a64b1dbcf926c5dd3"
       }
     },
     "UPCGExValencyModulePresenceFilterProviderSettings": {
